@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── Dialog tindakan alur ─── -->
+    <record id="view_guyub_masalah_aksi_form" model="ir.ui.view">
+        <field name="name">guyub.masalah.aksi.form</field>
+        <field name="model">guyub.masalah.aksi</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="aksi" invisible="1"/>
+                <field name="penugasan_id" invisible="1"/>
+                <field name="label_teks" invisible="1"/>
+                <field name="teks_wajib" invisible="1"/>
+                <field name="boleh_pilih_petugas" invisible="1"/>
+                <field name="calon_petugas_ids" invisible="1"/>
+                <group>
+                    <field name="masalah_id" options="{'no_open': True}"/>
+                    <field name="instansi_id" options="{'no_create': True, 'no_open': True}"
+                           invisible="aksi not in ('disposisi', 'pendukung', 'alihkan')"
+                           required="aksi in ('disposisi', 'pendukung', 'alihkan')"/>
+                    <field name="tenggat" invisible="aksi not in ('disposisi', 'pendukung', 'alihkan')"
+                           required="aksi in ('disposisi', 'alihkan')"/>
+                    <field name="petugas_id" options="{'no_create': True, 'no_open': True}"
+                           domain="[('id', 'in', calon_petugas_ids)]"
+                           invisible="not boleh_pilih_petugas or aksi not in ('disposisi', 'pendukung', 'alihkan', 'tunjuk')"/>
+                    <field name="pendukung_ids" widget="many2many_tags"
+                           options="{'no_create': True}" invisible="aksi != 'disposisi'"/>
+                    <field name="instruksi" invisible="aksi != 'alihkan'"/>
+                </group>
+                <div invisible="aksi == 'tunjuk'">
+                    <strong><field name="label_teks" readonly="1"/></strong>
+                </div>
+                <field name="teks" invisible="aksi == 'tunjuk'" required="teks_wajib"
+                       placeholder="Tulis di sini"/>
+                <field name="foto_ids" invisible="aksi not in ('lapor', 'catat', 'selesai_tugas')">
+                    <list editable="bottom">
+                        <field name="foto" widget="image" options="{'size': [90, 90]}"/>
+                        <field name="name"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_jalankan" type="object" string="Simpan" class="btn-primary"/>
+                    <button special="cancel" string="Batal"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Permasalahan ─── -->
+    <record id="view_guyub_masalah_list" model="ir.ui.view">
+        <field name="name">guyub.masalah.list</field>
+        <field name="model">guyub.masalah</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="lewat_tenggat">
+                <field name="name"/>
+                <field name="judul"/>
+                <field name="kategori_id"/>
+                <field name="desa_id"/>
+                <field name="prioritas"/>
+                <field name="instansi_id" string="Pembuat"/>
+                <field name="instansi_utama_id"/>
+                <field name="tenggat_utama"/>
+                <field name="lewat_tenggat" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'baru'"
+                       decoration-warning="state in ('didisposisi', 'ditangani', 'evaluasi')"
+                       decoration-success="state == 'selesai'" decoration-muted="state == 'ditolak'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_guyub_masalah_form" model="ir.ui.view">
+        <field name="name">guyub.masalah.form</field>
+        <field name="model">guyub.masalah</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <header>
+                    <button name="action_verifikasi" type="object" string="Verifikasi" class="btn-primary"
+                            invisible="not guyub_boleh_verifikasi"/>
+                    <button name="action_guyub_dialog" type="object" string="Tolak"
+                            context="{'guyub_aksi': 'tolak'}" invisible="not guyub_boleh_verifikasi"/>
+                    <button name="action_guyub_dialog" type="object" string="Disposisi" class="btn-primary"
+                            context="{'guyub_aksi': 'disposisi'}" invisible="not guyub_boleh_disposisi"/>
+                    <button name="action_mulai_tangani" type="object" string="Mulai Tangani"
+                            class="btn-primary" invisible="not guyub_boleh_mulai"/>
+                    <button name="action_guyub_dialog" type="object" string="Laporkan Hasil"
+                            class="btn-primary" context="{'guyub_aksi': 'lapor'}"
+                            invisible="not guyub_boleh_lapor"/>
+                    <button name="action_guyub_dialog" type="object" string="Nyatakan Selesai"
+                            class="btn-primary" context="{'guyub_aksi': 'selesaikan'}"
+                            invisible="not guyub_boleh_evaluasi"/>
+                    <button name="action_guyub_dialog" type="object" string="Kembalikan"
+                            context="{'guyub_aksi': 'kembalikan'}" invisible="not guyub_boleh_evaluasi"/>
+                    <button name="action_guyub_dialog" type="object" string="Tambah Pendukung"
+                            context="{'guyub_aksi': 'pendukung'}" invisible="not guyub_boleh_pendukung"/>
+                    <button name="action_guyub_dialog" type="object" string="Alihkan"
+                            context="{'guyub_aksi': 'alihkan'}" invisible="not guyub_boleh_alihkan"/>
+                    <button name="action_guyub_dialog" type="object" string="Catat Perkembangan"
+                            context="{'guyub_aksi': 'catat'}" invisible="not guyub_boleh_catat"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="baru,terverifikasi,didisposisi,ditangani,evaluasi,selesai"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Lewat Tenggat" bg_color="text-bg-warning"
+                            invisible="not lewat_tenggat or not active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="lewat_tenggat" invisible="1"/>
+                    <field name="guyub_bisa_ubah" invisible="1"/>
+                    <field name="guyub_boleh_verifikasi" invisible="1"/>
+                    <field name="guyub_boleh_disposisi" invisible="1"/>
+                    <field name="guyub_boleh_mulai" invisible="1"/>
+                    <field name="guyub_boleh_lapor" invisible="1"/>
+                    <field name="guyub_boleh_evaluasi" invisible="1"/>
+                    <field name="guyub_boleh_pendukung" invisible="1"/>
+                    <field name="guyub_boleh_alihkan" invisible="1"/>
+                    <field name="guyub_boleh_catat" invisible="1"/>
+                    <div class="oe_title">
+                        <div><field name="name"/></div>
+                        <h1><field name="judul" placeholder="Judul permasalahan"
+                                   readonly="not guyub_bisa_ubah"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kategori_id" readonly="not guyub_bisa_ubah"
+                                   options="{'no_create': True}"/>
+                            <field name="prioritas" readonly="not guyub_bisa_ubah"/>
+                            <field name="asal" readonly="not guyub_bisa_ubah"/>
+                            <field name="sambang_id" readonly="not guyub_bisa_ubah"
+                                   invisible="asal != 'giat'" required="asal == 'giat'"
+                                   options="{'no_create': True}" domain="[('petugas_id', '=', uid)]"/>
+                            <field name="desa_id" readonly="not guyub_bisa_ubah"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="petugas_id" string="Dicatat Oleh" readonly="1"/>
+                            <field name="instansi_id" string="Instansi Pembuat" readonly="1"/>
+                            <field name="instansi_utama_id" invisible="not instansi_utama_id"/>
+                            <field name="tenggat_utama" invisible="not tenggat_utama"/>
+                            <field name="latitude" readonly="not guyub_bisa_ubah"/>
+                            <field name="longitude" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                    </group>
+                    <group string="Uraian">
+                        <field name="uraian" nolabel="1" colspan="2" readonly="not guyub_bisa_ubah"
+                               placeholder="Isi keluhan atau temuan"/>
+                    </group>
+                    <notebook>
+                        <page string="Foto Laporan" name="foto">
+                            <field name="foto_laporan_ids" readonly="not guyub_bisa_ubah">
+                                <list delete="false">
+                                    <field name="foto" widget="image" options="{'size': [90, 90]}"/>
+                                    <field name="name"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="foto" widget="image" readonly="id"/>
+                                        <field name="name" readonly="id"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Penugasan" name="penugasan" invisible="not penugasan_ids">
+                            <field name="penugasan_ids">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="instansi_id"/>
+                                    <field name="peran"/>
+                                    <field name="petugas_id"/>
+                                    <field name="tenggat"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="guyub_boleh_mulai" column_invisible="1"/>
+                                    <field name="guyub_boleh_selesai" column_invisible="1"/>
+                                    <field name="guyub_boleh_batal" column_invisible="1"/>
+                                    <field name="guyub_boleh_tunjuk" column_invisible="1"/>
+                                    <button name="action_mulai_tugas" type="object" string="Mulai"
+                                            class="btn-link" invisible="not guyub_boleh_mulai"/>
+                                    <button name="action_guyub_dialog" type="object" string="Selesaikan"
+                                            class="btn-link" context="{'guyub_aksi': 'selesai_tugas'}"
+                                            invisible="not guyub_boleh_selesai"/>
+                                    <button name="action_guyub_dialog" type="object" string="Tunjuk Petugas"
+                                            class="btn-link" context="{'guyub_aksi': 'tunjuk'}"
+                                            invisible="not guyub_boleh_tunjuk"/>
+                                    <button name="action_guyub_dialog" type="object" string="Batalkan"
+                                            class="btn-link" context="{'guyub_aksi': 'batal_tugas'}"
+                                            invisible="not guyub_boleh_batal"/>
+                                </list>
+                                <form create="false" edit="false">
+                                    <group>
+                                        <field name="instansi_id"/>
+                                        <field name="peran"/>
+                                        <field name="petugas_id"/>
+                                        <field name="tenggat"/>
+                                        <field name="state"/>
+                                        <field name="instruksi"/>
+                                        <field name="hasil"/>
+                                    </group>
+                                    <field name="foto_ids">
+                                        <list create="false" delete="false">
+                                            <field name="foto" widget="image" options="{'size': [120, 120]}"/>
+                                            <field name="name"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Perkembangan" name="perkembangan" invisible="not perkembangan_ids">
+                            <field name="perkembangan_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="waktu"/>
+                                    <field name="user_id"/>
+                                    <field name="jenis"/>
+                                    <field name="state_baru"/>
+                                    <field name="catatan"/>
+                                </list>
+                                <form create="false" edit="false">
+                                    <group>
+                                        <field name="waktu"/>
+                                        <field name="user_id"/>
+                                        <field name="jenis"/>
+                                        <field name="state_lama"/>
+                                        <field name="state_baru"/>
+                                        <field name="catatan"/>
+                                    </group>
+                                    <field name="foto_ids">
+                                        <list create="false" delete="false">
+                                            <field name="foto" widget="image" options="{'size': [120, 120]}"/>
+                                            <field name="name"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_guyub_masalah_search" model="ir.ui.view">
+        <field name="name">guyub.masalah.search</field>
+        <field name="model">guyub.masalah</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="judul" string="Judul/Nomor" filter_domain="['|', ('judul', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="kategori_id"/>
+                <field name="desa_id"/>
+                <field name="instansi_id" operator="child_of" string="Instansi Pembuat"/>
+                <field name="instansi_utama_id" operator="child_of"/>
+                <filter name="lewat_tenggat" string="Lewat Tenggat" domain="[('lewat_tenggat', '=', True)]"/>
+                <separator/>
+                <filter name="baru" string="Baru" domain="[('state', '=', 'baru')]"/>
+                <filter name="berjalan" string="Sedang Ditangani"
+                        domain="[('state', 'in', ('didisposisi', 'ditangani'))]"/>
+                <filter name="evaluasi" string="Menunggu Evaluasi" domain="[('state', '=', 'evaluasi')]"/>
+                <filter name="selesai" string="Selesai" domain="[('state', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="milik_saya" string="Dicatat Saya" domain="[('petugas_id', '=', uid)]"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_status" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="per_kategori" string="Kategori" context="{'group_by': 'kategori_id'}"/>
+                    <filter name="per_desa" string="Kalurahan/Kelurahan" context="{'group_by': 'desa_id'}"/>
+                    <filter name="per_utama" string="Instansi Utama" context="{'group_by': 'instansi_utama_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guyub_masalah" model="ir.actions.act_window">
+        <field name="name">Permasalahan</field>
+        <field name="res_model">guyub.masalah</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_guyub_tugas_saya" model="ir.actions.act_window">
+        <field name="name">Tugas Saya</field>
+        <field name="res_model">guyub.masalah</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('guyub_tugas_saya', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <!-- ─── Kategori ─── -->
+    <record id="view_guyub_kategori_list" model="ir.ui.view">
+        <field name="name">guyub.kategori.masalah.list</field>
+        <field name="model">guyub.kategori.masalah</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_guyub_kategori" model="ir.actions.act_window">
+        <field name="name">Kategori Masalah</field>
+        <field name="res_model">guyub.kategori.masalah</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

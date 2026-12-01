@@ -10,3 +10,6 @@ from . import usaha
 from . import menu
 from . import masalah
 from . import masalah_alur
+from . import masalah_tampilan
+from . import masalah_aksi
+from . import demo_cerita

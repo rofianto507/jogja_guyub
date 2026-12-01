@@ -58,3 +58,11 @@ access_guyub_masalah_foto_posko,guyub.masalah.foto posko,model_guyub_masalah_fot
 access_guyub_masalah_foto_admin,guyub.masalah.foto admin,model_guyub_masalah_foto,jogja_guyub.group_admin,1,0,0,0
 access_guyub_kategori_masalah_user,guyub.kategori.masalah user,model_guyub_kategori_masalah,jogja_guyub.group_user,1,0,0,0
 access_guyub_kategori_masalah_admin,guyub.kategori.masalah admin,model_guyub_kategori_masalah,jogja_guyub.group_admin,1,1,1,0
+access_guyub_masalah_aksi_petugas,masalah.aksi petugas,model_guyub_masalah_aksi,jogja_guyub.group_petugas,1,1,1,1
+access_guyub_masalah_aksi_operator,masalah.aksi operator,model_guyub_masalah_aksi,jogja_guyub.group_operator,1,1,1,1
+access_guyub_masalah_aksi_posko,masalah.aksi posko,model_guyub_masalah_aksi,jogja_guyub.group_posko,1,1,1,1
+access_guyub_masalah_aksi_admin,masalah.aksi admin,model_guyub_masalah_aksi,jogja_guyub.group_admin,1,1,1,1
+access_guyub_masalah_aksi_foto_petugas,masalah.aksi.foto petugas,model_guyub_masalah_aksi_foto,jogja_guyub.group_petugas,1,1,1,1
+access_guyub_masalah_aksi_foto_operator,masalah.aksi.foto operator,model_guyub_masalah_aksi_foto,jogja_guyub.group_operator,1,1,1,1
+access_guyub_masalah_aksi_foto_posko,masalah.aksi.foto posko,model_guyub_masalah_aksi_foto,jogja_guyub.group_posko,1,1,1,1
+access_guyub_masalah_aksi_foto_admin,masalah.aksi.foto admin,model_guyub_masalah_aksi_foto,jogja_guyub.group_admin,1,1,1,1

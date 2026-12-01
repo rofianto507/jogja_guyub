@@ -7,6 +7,12 @@
     <menuitem id="menu_guyub_sambang" name="Giat Lapangan" parent="menu_guyub_root"
               action="action_guyub_sambang" sequence="10"/>
 
+    <menuitem id="menu_guyub_masalah" name="Permasalahan" parent="menu_guyub_root"
+              action="action_guyub_masalah" sequence="20"/>
+    <menuitem id="menu_guyub_tugas_saya" name="Tugas Saya" parent="menu_guyub_root"
+              action="action_guyub_tugas_saya" sequence="30"
+              groups="jogja_guyub.group_petugas,jogja_guyub.group_operator"/>
+
     <!-- Akun di luar Polri disaring lagi lewat models/menu.py -->
     <menuitem id="menu_guyub_poliran" name="Poliran" parent="menu_guyub_root" sequence="40"/>
     <menuitem id="menu_guyub_pencari_kerja" name="Pencari Kerja" parent="menu_guyub_poliran"
@@ -30,4 +36,6 @@
               action="action_guyub_kecamatan" sequence="20"/>
     <menuitem id="menu_guyub_desa" name="Kalurahan/Kelurahan" parent="menu_guyub_konfigurasi"
               action="action_guyub_desa" sequence="30"/>
+    <menuitem id="menu_guyub_kategori" name="Kategori Masalah" parent="menu_guyub_konfigurasi"
+              action="action_guyub_kategori" sequence="40"/>
 </odoo>

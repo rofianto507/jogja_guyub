@@ -21,7 +21,12 @@
         <field name="model">guyub.sambang</field>
         <field name="arch" type="xml">
             <form duplicate="false">
+                <header invisible="not guyub_boleh_catat_masalah or not id">
+                    <button name="action_guyub_catat_masalah" type="object" string="Catat Permasalahan"
+                            class="btn-primary"/>
+                </header>
                 <sheet>
+                    <field name="guyub_boleh_catat_masalah" invisible="1"/>
                     <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/>
                     <field name="guyub_bisa_ubah" invisible="1"/>
@@ -120,6 +125,17 @@
                                         </group>
                                     </group>
                                 </form>
+                            </field>
+                        </page>
+                        <page string="Permasalahan" name="permasalahan" invisible="not id"
+                              groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_pimpinan,jogja_guyub.group_posko,jogja_guyub.group_admin">
+                            <field name="masalah_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="judul"/>
+                                    <field name="kategori_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
                             </field>
                         </page>
                         <page string="Foto" name="foto">
