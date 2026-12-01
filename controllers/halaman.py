@@ -1,6 +1,7 @@
 """Halaman aplikasi lapangan. Halamannya kosong; seluruh data diambil lewat /guyub/api."""
 from odoo import http
 from odoo.http import request
+from odoo.tools import file_open
 
 # Tanpa skrip atau gaya sebaris, sehingga sisipan HTML tidak bisa menjalankan apa pun
 KEBIJAKAN = ("default-src 'self'; script-src 'self'; style-src 'self'; "
@@ -21,3 +22,14 @@ class Halaman(http.Controller):
             'Cache-Control': 'no-store',
         })
         return respons
+
+    @http.route('/guyub/sw.js', type='http', auth='public', methods=['GET'])
+    def pekerja_layanan(self):
+        """Disajikan lewat rute agar cakupannya bisa /guyub. Isinya berkas statis tanpa data."""
+        with file_open('jogja_guyub/static/lapangan/sw.js', 'rb') as berkas:
+            isi = berkas.read()
+        return request.make_response(isi, headers=[
+            ('Content-Type', 'application/javascript; charset=utf-8'),
+            ('Service-Worker-Allowed', '/guyub'),
+            ('Cache-Control', 'no-cache'),
+        ])

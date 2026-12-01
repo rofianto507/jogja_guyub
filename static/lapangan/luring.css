@@ -1,0 +1,35 @@
+body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    background: #f1f4f6;
+    color: #1f2933;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    text-align: center;
+}
+
+img {
+    width: 88px;
+    height: 88px;
+}
+
+h1 {
+    margin: 12px 0 0;
+    font-size: 19px;
+}
+
+a {
+    margin-top: 12px;
+    padding: 13px 34px;
+    border-radius: 10px;
+    background: #12355b;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}

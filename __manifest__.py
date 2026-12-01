@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.15.0',
+    'version': '19.0.1.16.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.

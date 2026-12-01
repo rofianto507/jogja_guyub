@@ -194,6 +194,7 @@ class Lapangan(http.Controller):
                 'jumlah_lewat': len(tugas.filtered('lewat_tenggat')),
                 'kategori': [[k.id, k.name] for k in env['guyub.kategori.masalah'].search([])],
                 'prioritas': [list(p) for p in Masalah._fields['prioritas'].selection],
+                'asal': [list(p) for p in Masalah._fields['asal'].selection],
                 'desa_binaan': [[d.id, d.display_name] for d in user.guyub_desa_binaan_ids],
                 'hari_ini': fields.Date.to_string(env['guyub.dashboard']._guyub_hari_ini()),
             }
@@ -248,6 +249,7 @@ class Lapangan(http.Controller):
                 [('petugas_id', '=', request.env.uid)], limit=BATAS_DAFTAR)
             return [{'id': g.id, 'nomor': g.name, 'tanggal': fields.Date.to_string(g.tanggal),
                      'jenis': label(g, 'jenis'), 'desa': g.desa_id.display_name,
+                     'desa_id': g.desa_id.id,
                      'uraian': g.uraian[:140], 'foto': len(g.foto_ids)} for g in giat]
         return jalankan(isi)
 

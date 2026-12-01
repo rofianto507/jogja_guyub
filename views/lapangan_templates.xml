@@ -8,6 +8,8 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
                 <meta name="theme-color" content="#12355b"/>
                 <title>Guyub Lapangan</title>
+                <link rel="manifest" href="/jogja_guyub/static/lapangan/manifest.json"/>
+                <link rel="apple-touch-icon" href="/jogja_guyub/static/lapangan/ikon-192.png"/>
                 <link rel="stylesheet" href="/web/static/src/libs/fontawesome/css/font-awesome.css"/>
                 <link rel="stylesheet" t-attf-href="/jogja_guyub/static/lapangan/app.css?v={{ versi }}"/>
             </head>

@@ -379,6 +379,52 @@ class TestLapangan(HttpCase):
             self.assertEqual(self.url_open('/jogja_guyub/static/lapangan/%s' % jalur).status_code,
                              200, jalur)
 
+    def test_manifest_dan_ikon_untuk_pemasangan(self):
+        # Browser mengambil manifest tanpa sesi, jadi harus terbuka tanpa masuk
+        self.authenticate(None, None)
+        r = self.url_open('/jogja_guyub/static/lapangan/manifest.json')
+        self.assertEqual(r.status_code, 200)
+        isi = r.json()
+        self.assertEqual((isi['start_url'], isi['scope'], isi['display']),
+                         ('/guyub', '/guyub', 'standalone'))
+        for satu in isi['icons']:
+            r = self.url_open(satu['src'])
+            self.assertEqual(r.status_code, 200, satu['src'])
+            with Image.open(io.BytesIO(r.content)) as ikon:
+                self.assertEqual('%dx%d' % ikon.size, satu['sizes'])
+        self.masuk(self.bhabin)
+        self.assertIn('rel="manifest" href="/jogja_guyub/static/lapangan/manifest.json"',
+                      self.url_open('/guyub').text)
+
+    def test_pekerja_layanan_terbatas(self):
+        self.masuk(self.bhabin)
+        r = self.url_open('/guyub/sw.js', allow_redirects=False)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers['Service-Worker-Allowed'], '/guyub')
+        self.assertTrue(r.headers['Content-Type'].startswith('application/javascript'))
+        self.assertNotIn(self.bhabin.name, r.text)
+        # Hanya simpanan berawalan guyub- yang dihapus, agar aplikasi lain tidak terganggu
+        self.assertIn('satu.indexOf("guyub-") === 0', r.text)
+        # Yang disimpan hanya berkas halaman pengganti; tidak ada halaman aplikasi atau data
+        self.assertNotIn('/guyub/api', r.text)
+        self.assertNotIn('.put(', r.text)
+        berkas = r.text.split('var BERKAS = [')[1].split('];')[0]
+        self.assertNotIn('"/guyub', berkas)
+        for jalur in ('luring.html', 'luring.css', 'ikon-192.png'):
+            self.assertEqual(self.url_open('/jogja_guyub/static/lapangan/%s' % jalur).status_code,
+                             200, jalur)
+
+    def test_data_untuk_formulir(self):
+        self.masuk(self.bhabin)
+        awal = self.ambil('awal')['data']
+        self.assertEqual([a[0] for a in awal['asal']], ['giat', 'pengaduan', 'temuan'])
+        self.assertEqual(awal['pengguna']['peran'], 'Petugas Lapangan')
+        nomor = self.kirim('giat/baru', self.isi_giat())['data']['id']
+        baris = [g for g in self.ambil('giat')['data'] if g['id'] == nomor][0]
+        self.assertEqual(baris['desa_id'], self.desa.id)
+        self.masuk(self.operator)
+        self.assertEqual(self.ambil('awal')['data']['pengguna']['peran'], 'Operator')
+
     def test_aset_lapangan_tidak_masuk_bundel_backend(self):
         bundel = self.env['ir.qweb']._get_asset_bundle('web.assets_backend')
         berkas = [aset.url for aset in bundel.javascripts + bundel.stylesheets if aset.url]
