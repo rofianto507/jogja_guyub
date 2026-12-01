@@ -11,6 +11,13 @@ const GARIS_BANTU = "#e6ecf0";
 const HURUF = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
+const GERAK = {
+    animationDuration: 900,
+    animationEasing: "cubicOut",
+    animationDurationUpdate: 600,
+    animationEasingUpdate: "cubicInOut",
+};
+
 function namaBulan(kunci) {
     const bagian = kunci.split("-");
     return BULAN[Number(bagian[1]) - 1] + " " + bagian[0].slice(2);
@@ -18,7 +25,7 @@ function namaBulan(kunci) {
 
 function dasar() {
     return {
-        animationDuration: 300,
+        ...GERAK,
         textStyle: { fontFamily: HURUF, color: TEKS },
         grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
         tooltip: { trigger: "axis", renderMode: "richText", confine: true },
@@ -65,6 +72,8 @@ function batang(nama, nilai, warna) {
         series: [{
             name: "Permasalahan", type: "bar", data: nilai, barMaxWidth: 18,
             itemStyle: { color: warna, borderRadius: [0, 4, 4, 0] },
+            // Batang muncul berurutan dari atas
+            animationDelay: (urutan) => urutan * 70,
             label: { show: true, position: "right", color: TEKS },
         }],
     };
@@ -89,7 +98,7 @@ export function opsiStatus(baris) {
     const total = isi.reduce((jumlah, b) => jumlah + b.jumlah, 0);
     const jumlahPer = new Map(isi.map((b) => [b.nama, b.jumlah]));
     return {
-        animationDuration: 300,
+        ...GERAK,
         textStyle: { fontFamily: HURUF, color: TEKS },
         tooltip: { trigger: "item", renderMode: "richText", confine: true, formatter: "{b}: {c} ({d}%)" },
         // Total di lubang donat

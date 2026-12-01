@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
+    <t t-name="jogja_guyub.Angka">
+        <p class="guyub-angka" t-esc="state.teks"/>
+    </t>
+
     <t t-name="jogja_guyub.Dashboard">
         <div class="o_action guyub-dashboard" t-ref="akar">
             <header class="guyub-kepala">
@@ -59,12 +63,20 @@
             </div>
 
             <section t-attf-class="guyub-kartu guyub-kartu-{{ state.pilihan and state.pilihan.boleh_poliran ? 12 : 8 }}"
-                     t-att-class="{ 'guyub-redup': state.memuat }">
+                     t-att-class="{ 'guyub-redup': state.memuat and state.data }">
                 <t t-if="state.data">
-                    <article t-foreach="kartu" t-as="satu" t-key="satu.kode">
+                    <article t-foreach="kartu" t-as="satu" t-key="satu.kode" class="guyub-isi">
                         <h2 t-esc="satu.judul"/>
-                        <p class="guyub-angka" t-esc="satu.nilai"/>
+                        <GuyubAngka nilai="satu.nilai"/>
                         <p class="guyub-rinci" t-esc="satu.rinci"/>
+                    </article>
+                </t>
+                <t t-elif="state.pilihan and !state.gagal">
+                    <article t-foreach="kerangkaKartu" t-as="n" t-key="'kerangka' + n"
+                             class="guyub-kerangka-kartu" aria-hidden="true">
+                        <h2><span class="guyub-kerangka" style="width:80%"/></h2>
+                        <p class="guyub-angka"><span class="guyub-kerangka" style="width:40%"/></p>
+                        <p class="guyub-rinci"><span class="guyub-kerangka" style="width:65%"/></p>
                     </article>
                 </t>
             </section>
@@ -104,12 +116,14 @@
             </section>
 
             <!-- Wadah grafik selalu ada agar grafik bisa dipasang sekali saat komponen tampil -->
-            <div class="guyub-grid" t-att-class="{ 'guyub-redup': state.memuat }">
+            <div class="guyub-grid" t-att-class="{ 'guyub-redup': state.memuat and state.data }">
                 <section t-foreach="daftarGrafik" t-as="g" t-key="g.kode"
                          t-attf-class="guyub-panel {{ g.lebar ? 'guyub-lebar' : '' }}">
                     <h3 t-esc="g.judul"/>
                     <div class="guyub-wadah-grafik">
                         <div class="guyub-grafik" t-att-data-grafik="g.kode"/>
+                        <div t-if="!state.data and !state.gagal" class="guyub-kerangka guyub-kerangka-penuh"
+                             aria-hidden="true"/>
                         <p t-if="grafikKosong(g)" class="guyub-kosong">Tidak ada data</p>
                     </div>
                 </section>
@@ -147,6 +161,9 @@
                         </table>
                     </div>
                     <p t-elif="state.data" class="guyub-kosong guyub-kosong-blok">Tidak ada data</p>
+                    <div t-elif="!state.gagal" class="guyub-kerangka-daftar" aria-hidden="true">
+                        <span t-foreach="[1, 2, 3, 4, 5]" t-as="n" t-key="n" class="guyub-kerangka"/>
+                    </div>
                     <p t-if="state.data and state.data.lewat_tenggat.jumlah > state.data.lewat_tenggat.baris.length"
                        class="guyub-rinci">
                         Menampilkan <t t-esc="state.data.lewat_tenggat.baris.length"/> dari
@@ -156,6 +173,9 @@
 
                 <section class="guyub-panel">
                     <h3>Capaian Wilayah</h3>
+                    <div t-if="!state.data and !state.gagal" class="guyub-kerangka-daftar" aria-hidden="true">
+                        <span t-foreach="[1, 2, 3, 4, 5]" t-as="n" t-key="n" class="guyub-kerangka"/>
+                    </div>
                     <div class="guyub-gulir" t-if="state.data">
                         <table class="guyub-tabel">
                             <thead>

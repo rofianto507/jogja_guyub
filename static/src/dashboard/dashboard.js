@@ -9,6 +9,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { GRAFIK } from "./dashboard_grafik";
+import { GuyubAngka } from "./dashboard_angka";
 
 const LEAFLET_JS = "/jogja_guyub/static/lib/leaflet/leaflet.js";
 const LEAFLET_CSS = "/jogja_guyub/static/lib/leaflet/leaflet.css";
@@ -29,6 +30,7 @@ const WARNA_TITIK = { belum: "#d9480f", selesai: "#2f9e44", giat: "#5f3dc4" };
 
 export class GuyubDashboard extends Component {
     static template = "jogja_guyub.Dashboard";
+    static components = { GuyubAngka };
     static props = { ...standardActionServiceProps };
 
     setup() {
@@ -38,6 +40,11 @@ export class GuyubDashboard extends Component {
         this.rootRef = useRef("akar");
         this.daftarGrafik = GRAFIK;
         this.grafik = new Map();
+        this.grafikTerisi = new Set();
+        this.diam = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.ukuranPeta = "";
+        this.jedaPaskan = null;
+        this.petaDasar = null;
         this.state = useState({
             pilihan: null,
             data: null,
@@ -97,10 +104,14 @@ export class GuyubDashboard extends Component {
             .addAttribution(ATRIBUSI)
             .addTo(this.peta);
         this.peta.setView([-7.88, 110.42], 10);
-        L.tileLayer(UBIN, { maxZoom: 19 }).addTo(this.peta);
+        this.petaDasar = L.tileLayer(UBIN, { maxZoom: 19 });
         // Panel sendiri agar titik tetap di atas wilayah yang disorot
         this.peta.createPane("guyubTitik").style.zIndex = 450;
-        this.pengamat = new ResizeObserver(() => this.paskan());
+        this.pengamat = new ResizeObserver(() => {
+            // Ditunda dan hanya bila ukurannya benar-benar berubah, agar gerak peta tidak terpotong
+            clearTimeout(this.jedaPaskan);
+            this.jedaPaskan = setTimeout(() => this.paskan(), 160);
+        });
         this.pengamat.observe(this.petaRef.el);
     }
 
@@ -108,6 +119,12 @@ export class GuyubDashboard extends Component {
         if (!this.peta) {
             return;
         }
+        const el = this.petaRef.el;
+        const ukuran = el.clientWidth + "x" + el.clientHeight;
+        if (ukuran === this.ukuranPeta) {
+            return;
+        }
+        this.ukuranPeta = ukuran;
         this.peta.invalidateSize();
         // Wilayah dipaskan ulang agar tidak terpotong saat ukuran wadah berubah
         if (this.lapisanPeta && this.lapisanPeta.getBounds().isValid()) {
@@ -117,6 +134,7 @@ export class GuyubDashboard extends Component {
 
     bongkarPeta() {
         this.urutan++;
+        clearTimeout(this.jedaPaskan);
         if (this.pengamat) {
             this.pengamat.disconnect();
         }
@@ -143,17 +161,29 @@ export class GuyubDashboard extends Component {
         this.gambarTitik();
         try {
             const kunci = tempat.tingkat + ":" + tempat.id;
-            if (!this.geometri.has(kunci)) {
-                const hasil = await this.orm.call("guyub.dashboard", "geometri", [tempat.tingkat, tempat.id]);
-                this.geometri.set(kunci, this.bentuk(hasil.wilayah));
+            const [batas, data] = await Promise.all([
+                this.geometri.has(kunci)
+                    ? null
+                    : this.orm.call("guyub.dashboard", "geometri", [tempat.tingkat, tempat.id]),
+                this.orm.call("guyub.dashboard", "ambil", [saring]),
+            ]);
+            if (batas) {
+                this.geometri.set(kunci, this.bentuk(batas.wilayah));
             }
-            const data = await this.orm.call("guyub.dashboard", "ambil", [saring]);
             // Jawaban lama diabaikan bila filter sudah berganti
             if (nomor !== this.urutan) {
                 return;
             }
             this.state.data = data;
+            await this.jedaBingkai();
+            if (nomor !== this.urutan) {
+                return;
+            }
             this.gambar(kunci);
+            await this.jedaBingkai();
+            if (nomor !== this.urutan) {
+                return;
+            }
             this.gambarGrafik();
             if (this.pakaiTitik) {
                 await this.muatTitik();
@@ -161,12 +191,32 @@ export class GuyubDashboard extends Component {
         } catch (galat) {
             if (nomor === this.urutan) {
                 this.state.gagal = true;
+                this.tampilkanPeta();
             }
             throw galat;
         } finally {
             if (nomor === this.urutan) {
                 this.state.memuat = false;
             }
+        }
+    }
+
+    // Menunggu sampai perubahan sebelumnya sudah tergambar di layar
+    jedaBingkai() {
+        return new Promise((selesai) =>
+            window.requestAnimationFrame(() => window.requestAnimationFrame(selesai)));
+    }
+
+    tampilkanPeta() {
+        if (this.petaRef.el) {
+            this.petaRef.el.classList.add("guyub-siap");
+        }
+    }
+
+    pudarkan(namaPanel) {
+        const panel = this.peta.getPane(namaPanel);
+        if (panel && !this.diam) {
+            panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: "ease-out" });
         }
     }
 
@@ -279,11 +329,17 @@ export class GuyubDashboard extends Component {
         const L = window.L;
         const koleksi = this.geometri.get(kunci);
         const pindah = this.wilayahTergambar !== kunci;
+        if (this.lapisanPeta && !pindah) {
+            // Wilayah sama: cukup ganti warnanya, sehingga berubah halus tanpa berkedip
+            this.lapisanPeta.setStyle((fitur) => this.gaya(fitur));
+            return;
+        }
+        const pertama = !this.wilayahTergambar;
         if (this.lapisanPeta) {
             this.lapisanPeta.remove();
         }
         this.lapisanPeta = L.geoJSON(koleksi, {
-            style: (fitur) => this.gaya(fitur),
+            style: (fitur) => ({ className: "guyub-wilayah", ...this.gaya(fitur) }),
             onEachFeature: (fitur, bagian) => {
                 bagian.bindTooltip(() => this.isiTooltip(fitur), { sticky: true });
                 bagian.on({
@@ -296,10 +352,20 @@ export class GuyubDashboard extends Component {
                 });
             },
         }).addTo(this.peta);
-        if (pindah && koleksi.features.length) {
+        if (koleksi.features.length) {
             this.peta.invalidateSize();
-            this.peta.fitBounds(this.lapisanPeta.getBounds(), { padding: [12, 12], animate: false });
+            const batas = this.lapisanPeta.getBounds();
+            if (pertama || this.diam) {
+                this.peta.fitBounds(batas, { padding: [12, 12], animate: false });
+            } else {
+                this.peta.flyToBounds(batas, { padding: [12, 12], duration: 0.7 });
+            }
         }
+        if (!this.peta.hasLayer(this.petaDasar)) {
+            this.petaDasar.addTo(this.peta);
+        }
+        this.pudarkan("overlayPane");
+        this.tampilkanPeta();
         this.wilayahTergambar = kunci;
     }
 
@@ -378,6 +444,7 @@ export class GuyubDashboard extends Component {
             }
         }
         this.lapisanTitik.addTo(this.peta);
+        this.pudarkan("guyubTitik");
     }
 
     get legendaTitik() {
@@ -493,8 +560,11 @@ export class GuyubDashboard extends Component {
             }
             if (satu.kosong(this.state.data)) {
                 grafik.clear();
+                this.grafikTerisi.delete(satu.kode);
             } else {
-                grafik.setOption(satu.opsi(this.state.data), true);
+                grafik.setOption(satu.opsi(this.state.data), this.grafikTerisi.has(satu.kode)
+                    ? { replaceMerge: ["series"] } : { notMerge: true });
+                this.grafikTerisi.add(satu.kode);
             }
         }
     }
@@ -507,6 +577,7 @@ export class GuyubDashboard extends Component {
             grafik.dispose();
         }
         this.grafik.clear();
+        this.grafikTerisi.clear();
     }
 
     grafikKosong(satu) {
@@ -551,6 +622,12 @@ export class GuyubDashboard extends Component {
     }
 
     // Kartu angka
+
+    // Jumlah kerangka sama dengan jumlah kartu, agar tata letak tidak melompat saat data tiba
+    get kerangkaKartu() {
+        return Array.from({ length: this.state.pilihan && this.state.pilihan.boleh_poliran ? 12 : 8 },
+                          (_, n) => n);
+    }
 
     get kartu() {
         const a = this.state.data.angka;

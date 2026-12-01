@@ -155,8 +155,10 @@
     transition: opacity 0.15s;
 }
 
+/* Peredupan ditunda sedikit agar pemuatan yang cepat tidak tampak berkedip */
 .guyub-dashboard .guyub-redup {
-    opacity: 0.55;
+    opacity: 0.6;
+    transition: opacity 0.25s ease 0.18s;
 }
 
 .guyub-dashboard .guyub-kartu article {
@@ -283,6 +285,138 @@
     height: 12px;
     border: 1px solid #cbd2d9;
     border-radius: 2px;
+}
+
+/* ── Gerak saat dibuka ──
+   Memakai "backwards" agar sesudah selesai tidak menahan transform, sehingga efek hover tetap jalan. */
+@keyframes guyub-muncul {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes guyub-naik {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes guyub-kilau {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.guyub-dashboard {
+    animation: guyub-muncul 0.3s ease-out backwards;
+}
+
+.guyub-dashboard .guyub-panel {
+    animation: guyub-naik 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.08s backwards;
+}
+
+.guyub-dashboard .guyub-grid > .guyub-panel:nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.guyub-dashboard .guyub-grid > .guyub-panel:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.guyub-dashboard .guyub-grid > .guyub-panel:nth-child(n + 4) {
+    animation-delay: 0.26s;
+}
+
+/* Kartu muncul berurutan */
+.guyub-dashboard .guyub-kartu article.guyub-isi {
+    animation: guyub-naik 0.45s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+}
+
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(2) { animation-delay: 0.04s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(3) { animation-delay: 0.08s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(4) { animation-delay: 0.12s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(5) { animation-delay: 0.16s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(6) { animation-delay: 0.2s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(7) { animation-delay: 0.24s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(8) { animation-delay: 0.28s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(9) { animation-delay: 0.32s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(10) { animation-delay: 0.36s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(11) { animation-delay: 0.4s; }
+.guyub-dashboard .guyub-kartu article.guyub-isi:nth-child(12) { animation-delay: 0.44s; }
+
+/* Lebar angka tetap selama menghitung, agar tidak bergoyang */
+.guyub-dashboard .guyub-angka {
+    font-variant-numeric: tabular-nums;
+}
+
+.guyub-dashboard .guyub-gulir {
+    animation: guyub-muncul 0.5s ease-out backwards;
+}
+
+/* ── Kerangka selagi data diambil: ukurannya mengikuti isi aslinya ── */
+.guyub-dashboard .guyub-kerangka {
+    display: block;
+    border-radius: 5px;
+    background: linear-gradient(100deg, #e9eef2 40%, #f6f8fa 50%, #e9eef2 60%) 0 0 / 200% 100%;
+    animation: guyub-kilau 1.3s linear infinite;
+}
+
+.guyub-dashboard .guyub-kerangka-kartu h2 .guyub-kerangka {
+    height: 11px;
+}
+
+.guyub-dashboard .guyub-kerangka-kartu .guyub-angka .guyub-kerangka {
+    height: 24px;
+    margin: 3px 0;
+}
+
+.guyub-dashboard .guyub-kerangka-kartu .guyub-rinci .guyub-kerangka {
+    height: 10px;
+    margin: 4px 0 3px;
+}
+
+.guyub-dashboard .guyub-kerangka-penuh {
+    position: absolute;
+    inset: 8px 0 0;
+}
+
+.guyub-dashboard .guyub-kerangka-daftar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 180px;
+}
+
+.guyub-dashboard .guyub-kerangka-daftar .guyub-kerangka {
+    height: 22px;
+}
+
+/* ── Peta: tampil sesudah posisinya tepat; warna wilayah berganti halus ── */
+.guyub-dashboard .guyub-peta {
+    opacity: 0;
+    transition: opacity 0.55s ease-out;
+}
+
+.guyub-dashboard .guyub-peta.guyub-siap {
+    opacity: 1;
+}
+
+.guyub-dashboard .guyub-peta path.guyub-wilayah {
+    transition: fill 0.4s ease, fill-opacity 0.3s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+}
+
+.guyub-dashboard .guyub-memuat {
+    animation: guyub-muncul 0.2s ease-out 0.3s backwards;
+}
+
+/* Pengguna yang mematikan animasi di perangkatnya tidak diberi gerak */
+@media (prefers-reduced-motion: reduce) {
+    .guyub-dashboard,
+    .guyub-dashboard * {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 
 /* Grafik dan daftar */

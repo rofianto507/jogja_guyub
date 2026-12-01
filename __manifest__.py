@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.17.0',
+    'version': '19.0.1.18.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -55,6 +55,7 @@ Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sist
             'jogja_guyub/static/src/dashboard/dashboard.css',
             'jogja_guyub/static/src/dashboard/dashboard.xml',
             'jogja_guyub/static/src/dashboard/dashboard_grafik.js',
+            'jogja_guyub/static/src/dashboard/dashboard_angka.js',
             'jogja_guyub/static/src/dashboard/dashboard.js',
         ],
     },
