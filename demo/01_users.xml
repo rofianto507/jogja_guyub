@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO: akun per peran. Semua nama adalah sebutan jabatan, bukan orang nyata.
+    Kata sandi semua akun: Guyub@Demo2026
+    GANTI kata sandi bila server demo bisa diakses dari internet.
+    Login berawalan "guyub." agar tidak bertabrakan dengan akun modul lain.
+
+    guyub.admin                   Administrator
+    guyub.posko                   Posko Bersama
+    guyub.pimpinan.polda          Pimpinan (Polda)
+    guyub.poliran                 Operator Polda + Pengelola POLIRAN
+    guyub.operator.polresta       Operator (Polresta Sleman)
+    guyub.bhabin.caturtunggal     Petugas Lapangan (Polsek Depok)
+    guyub.operator.kodim          Operator (Kodim Sleman)
+    guyub.babinsa.caturtunggal    Petugas Lapangan (Koramil Depok)
+    guyub.operator.pemkab         Operator (Pemkab Sleman)
+    guyub.pamong.caturtunggal     Petugas Lapangan (Kalurahan Caturtunggal)
+    guyub.operator.disnaker       Operator (Disnakertrans DIY)
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="demo_user_admin" model="res.users">
+            <field name="name">Admin Guyub</field>
+            <field name="login">guyub.admin</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_admin')])]"/>
+        </record>
+        <record id="demo_user_posko" model="res.users">
+            <field name="name">Petugas Posko Bersama</field>
+            <field name="login">guyub.posko</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_posko')])]"/>
+        </record>
+        <record id="demo_user_pimpinan_polda" model="res.users">
+            <field name="name">Pimpinan Polda DIY</field>
+            <field name="login">guyub.pimpinan.polda</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_polda_diy"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_pimpinan')])]"/>
+        </record>
+        <record id="demo_user_poliran" model="res.users">
+            <field name="name">Pengelola POLIRAN Polda</field>
+            <field name="login">guyub.poliran</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_polda_diy"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator'), ref('jogja_guyub.group_poliran')])]"/>
+        </record>
+
+        <record id="demo_user_operator_polresta" model="res.users">
+            <field name="name">Operator Polresta Sleman</field>
+            <field name="login">guyub.operator.polresta</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_polresta_sleman"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+        <record id="demo_user_bhabin" model="res.users">
+            <field name="name">Bhabinkamtibmas Caturtunggal</field>
+            <field name="login">guyub.bhabin.caturtunggal</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_polsek_depok"/>
+            <field name="guyub_desa_binaan_ids" eval="[(6, 0, [ref('desa_34_04_07_2001')])]"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+
+        <record id="demo_user_operator_kodim" model="res.users">
+            <field name="name">Operator Kodim Sleman</field>
+            <field name="login">guyub.operator.kodim</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_kodim_sleman"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+        <record id="demo_user_babinsa" model="res.users">
+            <field name="name">Babinsa Caturtunggal</field>
+            <field name="login">guyub.babinsa.caturtunggal</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_koramil_depok"/>
+            <field name="guyub_desa_binaan_ids" eval="[(6, 0, [ref('desa_34_04_07_2001')])]"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+
+        <record id="demo_user_operator_pemkab" model="res.users">
+            <field name="name">Operator Pemkab Sleman</field>
+            <field name="login">guyub.operator.pemkab</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_pemkab_sleman"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+        <record id="demo_user_pamong" model="res.users">
+            <field name="name">Pamong Kalurahan Caturtunggal</field>
+            <field name="login">guyub.pamong.caturtunggal</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_kalurahan_caturtunggal"/>
+            <field name="guyub_desa_binaan_ids" eval="[(6, 0, [ref('desa_34_04_07_2001')])]"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_operator_disnaker" model="res.users">
+            <field name="name">Operator Disnakertrans DIY</field>
+            <field name="login">guyub.operator.disnaker</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_opd_tenaga_kerja"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+    </data>
+</odoo>

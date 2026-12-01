@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── Usaha/Pemberi Kerja ─── -->
+    <record id="view_guyub_usaha_list" model="ir.ui.view">
+        <field name="name">guyub.usaha.list</field>
+        <field name="model">guyub.usaha</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="jenis"/>
+                <field name="bidang"/>
+                <field name="desa_id"/>
+                <field name="narahubung"/>
+                <field name="instansi_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_guyub_usaha_form" model="ir.ui.view">
+        <field name="name">guyub.usaha.form</field>
+        <field name="model">guyub.usaha</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <header>
+                    <button name="action_guyub_tambah_kebutuhan" type="object" string="Tambah Kebutuhan"
+                            class="btn-primary" invisible="not id"
+                            groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="guyub_bisa_ubah" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nama usaha" readonly="not guyub_bisa_ubah"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="jenis" readonly="not guyub_bisa_ubah"/>
+                            <field name="bidang" readonly="not guyub_bisa_ubah"/>
+                            <field name="narahubung" readonly="not guyub_bisa_ubah"/>
+                            <field name="kontak" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                        <group>
+                            <field name="desa_id" readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                            <field name="alamat" readonly="not guyub_bisa_ubah"/>
+                            <field name="latitude" readonly="not guyub_bisa_ubah"/>
+                            <field name="longitude" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                    </group>
+                    <group string="Pendataan">
+                        <field name="petugas_id" readonly="1"/>
+                        <field name="instansi_id" readonly="1"/>
+                        <field name="sambang_id" readonly="not guyub_bisa_ubah"
+                               options="{'no_create': True}" domain="[('petugas_id', '=', uid)]"/>
+                    </group>
+                    <notebook>
+                        <page string="Kebutuhan Tenaga Kerja" name="kebutuhan">
+                            <field name="kebutuhan_ids" readonly="1">
+                                <list>
+                                    <field name="posisi"/>
+                                    <field name="jumlah"/>
+                                    <field name="keahlian_ids" widget="many2many_tags"/>
+                                    <field name="pendidikan_min"/>
+                                    <field name="batas_waktu"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_guyub_usaha_search" model="ir.ui.view">
+        <field name="name">guyub.usaha.search</field>
+        <field name="model">guyub.usaha</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bidang"/>
+                <field name="desa_id"/>
+                <filter name="milik_saya" string="Didata Saya" domain="[('petugas_id', '=', uid)]"/>
+                <separator/>
+                <filter name="umkm" string="UMKM" domain="[('jenis', '=', 'umkm')]"/>
+                <filter name="pabrik" string="Pabrik" domain="[('jenis', '=', 'pabrik')]"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_desa" string="Kalurahan/Kelurahan" context="{'group_by': 'desa_id'}"/>
+                    <filter name="per_jenis" string="Jenis" context="{'group_by': 'jenis'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guyub_usaha" model="ir.actions.act_window">
+        <field name="name">Usaha/Pemberi Kerja</field>
+        <field name="res_model">guyub.usaha</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ─── Kebutuhan Tenaga Kerja ─── -->
+    <record id="view_guyub_kebutuhan_list" model="ir.ui.view">
+        <field name="name">guyub.kebutuhan.kerja.list</field>
+        <field name="model">guyub.kebutuhan.kerja</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="posisi"/>
+                <field name="usaha_id"/>
+                <field name="desa_id"/>
+                <field name="jumlah" sum="Total dibutuhkan"/>
+                <field name="keahlian_ids" widget="many2many_tags"/>
+                <field name="pendidikan_min"/>
+                <field name="batas_waktu"/>
+                <field name="state" widget="badge" decoration-info="state == 'dibuka'"
+                       decoration-success="state == 'terpenuhi'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_guyub_kebutuhan_form" model="ir.ui.view">
+        <field name="name">guyub.kebutuhan.kerja.form</field>
+        <field name="model">guyub.kebutuhan.kerja</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="guyub_bisa_ubah" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="usaha_id" readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                            <field name="desa_id"/>
+                            <field name="posisi" readonly="not guyub_bisa_ubah"/>
+                            <field name="jumlah" readonly="not guyub_bisa_ubah"/>
+                            <field name="state" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                        <group>
+                            <field name="keahlian_ids" widget="many2many_tags"
+                                   readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                            <field name="pendidikan_min" readonly="not guyub_bisa_ubah"/>
+                            <field name="usia_min" readonly="not guyub_bisa_ubah"/>
+                            <field name="usia_max" readonly="not guyub_bisa_ubah"/>
+                            <field name="batas_waktu" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                    </group>
+                    <group string="Pendataan">
+                        <field name="petugas_id" readonly="1"/>
+                        <field name="instansi_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_guyub_kebutuhan_search" model="ir.ui.view">
+        <field name="name">guyub.kebutuhan.kerja.search</field>
+        <field name="model">guyub.kebutuhan.kerja</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="posisi"/>
+                <field name="usaha_id"/>
+                <field name="desa_id"/>
+                <field name="keahlian_ids"/>
+                <filter name="dibuka" string="Dibuka" domain="[('state', '=', 'dibuka')]"/>
+                <filter name="milik_saya" string="Didata Saya" domain="[('petugas_id', '=', uid)]"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_desa" string="Kalurahan/Kelurahan" context="{'group_by': 'desa_id'}"/>
+                    <filter name="per_usaha" string="Usaha" context="{'group_by': 'usaha_id'}"/>
+                    <filter name="per_status" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guyub_kebutuhan" model="ir.actions.act_window">
+        <field name="name">Kebutuhan Tenaga Kerja</field>
+        <field name="res_model">guyub.kebutuhan.kerja</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_dibuka': 1}</field>
+    </record>
+
+    <!-- ─── Keahlian ─── -->
+    <record id="view_guyub_keahlian_list" model="ir.ui.view">
+        <field name="name">guyub.keahlian.list</field>
+        <field name="model">guyub.keahlian</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_guyub_keahlian" model="ir.actions.act_window">
+        <field name="name">Keahlian</field>
+        <field name="res_model">guyub.keahlian</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

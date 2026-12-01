@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_guyub_root" name="Guyub" sequence="2"
+              web_icon="jogja_guyub,static/description/icon.png"
+              groups="jogja_guyub.group_user"/>
+
+    <menuitem id="menu_guyub_sambang" name="Sambang" parent="menu_guyub_root"
+              action="action_guyub_sambang" sequence="10"/>
+
+    <!-- Akun di luar Polri disaring lagi lewat models/menu.py -->
+    <menuitem id="menu_guyub_poliran" name="Poliran" parent="menu_guyub_root" sequence="40"/>
+    <menuitem id="menu_guyub_pencari_kerja" name="Pencari Kerja" parent="menu_guyub_poliran"
+              action="action_guyub_pencari_kerja" sequence="10"/>
+    <menuitem id="menu_guyub_usaha" name="Usaha/Pemberi Kerja" parent="menu_guyub_poliran"
+              action="action_guyub_usaha" sequence="20"/>
+    <menuitem id="menu_guyub_kebutuhan" name="Kebutuhan Tenaga Kerja" parent="menu_guyub_poliran"
+              action="action_guyub_kebutuhan" sequence="30"/>
+    <menuitem id="menu_guyub_keahlian" name="Keahlian" parent="menu_guyub_poliran"
+              action="action_guyub_keahlian" sequence="90"
+              groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+
+    <menuitem id="menu_guyub_instansi" name="Instansi" parent="menu_guyub_root"
+              action="action_guyub_instansi" sequence="80"/>
+
+    <menuitem id="menu_guyub_konfigurasi" name="Konfigurasi" parent="menu_guyub_root"
+              groups="jogja_guyub.group_admin" sequence="99"/>
+    <menuitem id="menu_guyub_kabupaten" name="Kabupaten/Kota" parent="menu_guyub_konfigurasi"
+              action="action_guyub_kabupaten" sequence="10"/>
+    <menuitem id="menu_guyub_kecamatan" name="Kapanewon/Kemantren" parent="menu_guyub_konfigurasi"
+              action="action_guyub_kecamatan" sequence="20"/>
+    <menuitem id="menu_guyub_desa" name="Kalurahan/Kelurahan" parent="menu_guyub_konfigurasi"
+              action="action_guyub_desa" sequence="30"/>
+</odoo>

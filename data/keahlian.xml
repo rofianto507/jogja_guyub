@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Daftar awal; Pengelola POLIRAN dapat menambah -->
+<odoo>
+    <data noupdate="1">
+        <record id="keahlian_administrasi" model="guyub.keahlian">
+            <field name="name">Administrasi dan Komputer</field>
+        </record>
+        <record id="keahlian_menjahit" model="guyub.keahlian">
+            <field name="name">Menjahit</field>
+        </record>
+        <record id="keahlian_tata_boga" model="guyub.keahlian">
+            <field name="name">Tata Boga</field>
+        </record>
+        <record id="keahlian_olah_pangan" model="guyub.keahlian">
+            <field name="name">Pengolahan Pangan</field>
+        </record>
+        <record id="keahlian_las" model="guyub.keahlian">
+            <field name="name">Pengelasan</field>
+        </record>
+        <record id="keahlian_mekanik_motor" model="guyub.keahlian">
+            <field name="name">Mekanik Sepeda Motor</field>
+        </record>
+        <record id="keahlian_listrik" model="guyub.keahlian">
+            <field name="name">Teknik Listrik</field>
+        </record>
+        <record id="keahlian_kayu" model="guyub.keahlian">
+            <field name="name">Pertukangan Kayu</field>
+        </record>
+        <record id="keahlian_bangunan" model="guyub.keahlian">
+            <field name="name">Konstruksi Bangunan</field>
+        </record>
+        <record id="keahlian_batik" model="guyub.keahlian">
+            <field name="name">Batik</field>
+        </record>
+        <record id="keahlian_kerajinan" model="guyub.keahlian">
+            <field name="name">Kerajinan Tangan</field>
+        </record>
+        <record id="keahlian_pemasaran_daring" model="guyub.keahlian">
+            <field name="name">Pemasaran Daring</field>
+        </record>
+        <record id="keahlian_kasir" model="guyub.keahlian">
+            <field name="name">Kasir dan Pelayanan Toko</field>
+        </record>
+        <record id="keahlian_mengemudi" model="guyub.keahlian">
+            <field name="name">Mengemudi</field>
+        </record>
+        <record id="keahlian_operator_mesin" model="guyub.keahlian">
+            <field name="name">Operator Mesin Produksi</field>
+        </record>
+        <record id="keahlian_satpam" model="guyub.keahlian">
+            <field name="name">Satuan Pengamanan</field>
+        </record>
+        <record id="keahlian_tani_ternak" model="guyub.keahlian">
+            <field name="name">Pertanian dan Peternakan</field>
+        </record>
+        <record id="keahlian_tata_rias" model="guyub.keahlian">
+            <field name="name">Tata Rias</field>
+        </record>
+    </data>
+</odoo>

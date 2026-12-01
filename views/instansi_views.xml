@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_guyub_instansi_list" model="ir.ui.view">
+        <field name="name">guyub.instansi.list</field>
+        <field name="model">guyub.instansi</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="pilar"/>
+                <field name="tingkat"/>
+                <field name="parent_id"/>
+                <field name="wilayah_ringkas"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_guyub_instansi_form" model="ir.ui.view">
+        <field name="name">guyub.instansi.form</field>
+        <field name="model">guyub.instansi</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nama instansi"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="pilar"/>
+                            <field name="tingkat"/>
+                            <field name="parent_id" domain="[('pilar', '=', pilar)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="wilayah_ringkas" invisible="tingkat != 'DIY'"/>
+                            <field name="kabupaten_ids" widget="many2many_tags"
+                                   invisible="tingkat != 'KABUPATEN'" options="{'no_create': True}"/>
+                            <field name="kecamatan_ids" widget="many2many_tags"
+                                   invisible="tingkat != 'KECAMATAN'" options="{'no_create': True}"/>
+                            <field name="desa_ids" widget="many2many_tags"
+                                   invisible="tingkat != 'KALURAHAN'" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instansi Bawahan" name="bawahan">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tingkat"/>
+                                    <field name="wilayah_ringkas"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_guyub_instansi_search" model="ir.ui.view">
+        <field name="name">guyub.instansi.search</field>
+        <field name="model">guyub.instansi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="parent_id" operator="child_of"/>
+                <filter name="polri" string="Polri" domain="[('pilar', '=', 'POLRI')]"/>
+                <filter name="tni" string="TNI" domain="[('pilar', '=', 'TNI')]"/>
+                <filter name="pemda" string="Pemerintah Daerah" domain="[('pilar', '=', 'PEMDA')]"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_pilar" string="Pilar" context="{'group_by': 'pilar'}"/>
+                    <filter name="per_tingkat" string="Tingkat" context="{'group_by': 'tingkat'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guyub_instansi" model="ir.actions.act_window">
+        <field name="name">Instansi</field>
+        <field name="res_model">guyub.instansi</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_per_pilar': 1}</field>
+    </record>
+</odoo>

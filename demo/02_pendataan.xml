@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO: sambang, pencari kerja, usaha, dan kebutuhan tenaga kerja.
+    Seluruh nama orang, usaha, dan kejadian REKAAN. Nomor kontak sengaja tidak sah.
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="demo_sambang_1" model="guyub.sambang">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="tanggal" eval="(datetime.today() - timedelta(days=12)).strftime('%Y-%m-%d')"/>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="klasifikasi">biasa</field>
+            <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_koramil_depok'), ref('demo_kalurahan_caturtunggal')])]"/>
+            <field name="uraian">Sambang ke padukuhan bersama Babinsa dan pamong. Bertemu pengurus karang taruna.</field>
+            <field name="peserta_user_ids" eval="[(6, 0, [ref('demo_user_babinsa'), ref('demo_user_pamong')])]"/>
+            <field name="aspirasi">Pemuda yang belum bekerja berharap ada pelatihan menjahit dan pengelasan.</field>
+        </record>
+        <record id="demo_sambang_2" model="guyub.sambang">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="tanggal" eval="(datetime.today() - timedelta(days=6)).strftime('%Y-%m-%d')"/>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="klasifikasi">biasa</field>
+            <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_kalurahan_caturtunggal')])]"/>
+            <field name="uraian">Sambang ke sentra usaha rumahan untuk mendata kebutuhan tenaga kerja.</field>
+            <field name="peserta_user_ids" eval="[(6, 0, [ref('demo_user_pamong')])]"/>
+            <field name="aspirasi">Pelaku usaha kesulitan mencari tenaga yang sudah terampil.</field>
+        </record>
+        <record id="demo_sambang_3" model="guyub.sambang">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="tanggal" eval="(datetime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="klasifikasi">rahasia</field>
+            <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_koramil_depok')])]"/>
+            <field name="uraian">Sambang tindak lanjut informasi warga. Rincian hanya untuk pihak yang berwenang.</field>
+        </record>
+        <record id="demo_pencari_1" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Agus Setiawan Demo</field>
+            <field name="usia">22</field>
+            <field name="jenis_kelamin">L</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">3_sma</field>
+            <field name="kontak">0800-0000-0101</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_las')])]"/>
+            <field name="sambang_id" ref="demo_sambang_1"/>
+            <field name="state">terverifikasi</field>
+            <field name="verifikator_id" ref="demo_user_poliran"/>
+            <field name="tanggal_verifikasi" eval="datetime.now()"/>
+        </record>
+        <record id="demo_pencari_2" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Dewi Lestari Demo</field>
+            <field name="usia">27</field>
+            <field name="jenis_kelamin">P</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">3_sma</field>
+            <field name="kontak">0800-0000-0102</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_menjahit')])]"/>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_menjahit')])]"/>
+            <field name="sambang_id" ref="demo_sambang_1"/>
+            <field name="state">terverifikasi</field>
+            <field name="verifikator_id" ref="demo_user_poliran"/>
+            <field name="tanggal_verifikasi" eval="datetime.now()"/>
+        </record>
+        <record id="demo_pencari_3" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Rizky Ramadhan Demo</field>
+            <field name="usia">19</field>
+            <field name="jenis_kelamin">L</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">3_sma</field>
+            <field name="kontak">0800-0000-0103</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_las')])]"/>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_mekanik_motor')])]"/>
+            <field name="sambang_id" ref="demo_sambang_1"/>
+            <field name="state">terverifikasi</field>
+            <field name="verifikator_id" ref="demo_user_poliran"/>
+            <field name="tanggal_verifikasi" eval="datetime.now()"/>
+        </record>
+        <record id="demo_pencari_4" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Siti Aminah Demo</field>
+            <field name="usia">34</field>
+            <field name="jenis_kelamin">P</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">2_smp</field>
+            <field name="kontak">0800-0000-0104</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_tata_boga')])]"/>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_olah_pangan')])]"/>
+            <field name="sambang_id" ref="demo_sambang_1"/>
+        </record>
+        <record id="demo_pencari_5" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Bayu Nugroho Demo</field>
+            <field name="usia">24</field>
+            <field name="jenis_kelamin">L</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">4_diploma</field>
+            <field name="kontak">0800-0000-0105</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_pemasaran_daring')])]"/>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_administrasi')])]"/>
+            <field name="sambang_id" ref="demo_sambang_2"/>
+        </record>
+        <record id="demo_pencari_6" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Wulan Sari Demo</field>
+            <field name="usia">21</field>
+            <field name="jenis_kelamin">P</field>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="pendidikan">3_sma</field>
+            <field name="kontak">0800-0000-0106</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_menjahit'), ref('keahlian_batik')])]"/>
+            <field name="state">terverifikasi</field>
+            <field name="verifikator_id" ref="demo_user_poliran"/>
+            <field name="tanggal_verifikasi" eval="datetime.now()"/>
+        </record>
+        <record id="demo_pencari_7" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_operator_polresta"/>
+            <field name="instansi_id" ref="demo_polresta_sleman"/>
+            <field name="name">Hendra Wijaya Demo</field>
+            <field name="usia">30</field>
+            <field name="jenis_kelamin">L</field>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="pendidikan">2_smp</field>
+            <field name="kontak">0800-0000-0107</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_kayu')])]"/>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_bangunan')])]"/>
+        </record>
+        <record id="demo_pencari_8" model="guyub.pencari.kerja">
+            <field name="petugas_id" ref="demo_user_operator_polresta"/>
+            <field name="instansi_id" ref="demo_polresta_sleman"/>
+            <field name="name">Dewi Lestari Demo</field>
+            <field name="usia">27</field>
+            <field name="jenis_kelamin">P</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="pendidikan">3_sma</field>
+            <field name="kontak">0800-0000-0102</field>
+            <field name="persetujuan" eval="True"/>
+            <field name="minat_ids" eval="[(6, 0, [ref('keahlian_menjahit')])]"/>
+        </record>
+        <record id="demo_usaha_konveksi" model="guyub.usaha">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Konveksi Rekaan Sejahtera</field>
+            <field name="jenis">umkm</field>
+            <field name="bidang">Konveksi pakaian</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="narahubung">Narahubung Demo 1</field>
+            <field name="kontak">0800-0000-0201</field>
+            <field name="sambang_id" ref="demo_sambang_2"/>
+        </record>
+        <record id="demo_usaha_bengkel" model="guyub.usaha">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Bengkel Las Contoh Mandiri</field>
+            <field name="jenis">umkm</field>
+            <field name="bidang">Bengkel las</field>
+            <field name="desa_id" ref="desa_34_04_07_2001"/>
+            <field name="narahubung">Narahubung Demo 2</field>
+            <field name="kontak">0800-0000-0202</field>
+            <field name="sambang_id" ref="demo_sambang_2"/>
+        </record>
+        <record id="demo_usaha_pangan" model="guyub.usaha">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="name">Dapur Olahan Fiktif</field>
+            <field name="jenis">umkm</field>
+            <field name="bidang">Pengolahan makanan</field>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="narahubung">Narahubung Demo 3</field>
+            <field name="kontak">0800-0000-0203</field>
+        </record>
+        <record id="demo_usaha_pabrik" model="guyub.usaha">
+            <field name="petugas_id" ref="demo_user_operator_polresta"/>
+            <field name="instansi_id" ref="demo_polresta_sleman"/>
+            <field name="name">PT Garmen Ilustrasi Nusantara</field>
+            <field name="jenis">pabrik</field>
+            <field name="bidang">Garmen</field>
+            <field name="desa_id" ref="desa_34_04_07_2003"/>
+            <field name="narahubung">Narahubung Demo 4</field>
+            <field name="kontak">0800-0000-0204</field>
+        </record>
+        <record id="demo_butuh_1" model="guyub.kebutuhan.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="usaha_id" ref="demo_usaha_konveksi"/>
+            <field name="posisi">Penjahit</field>
+            <field name="jumlah">4</field>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_menjahit')])]"/>
+            <field name="pendidikan_min">2_smp</field>
+        </record>
+        <record id="demo_butuh_2" model="guyub.kebutuhan.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="usaha_id" ref="demo_usaha_bengkel"/>
+            <field name="posisi">Tenaga Las</field>
+            <field name="jumlah">3</field>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_las')])]"/>
+            <field name="pendidikan_min">2_smp</field>
+        </record>
+        <record id="demo_butuh_3" model="guyub.kebutuhan.kerja">
+            <field name="petugas_id" ref="demo_user_bhabin"/>
+            <field name="instansi_id" ref="demo_polsek_depok"/>
+            <field name="usaha_id" ref="demo_usaha_pangan"/>
+            <field name="posisi">Tenaga Produksi Makanan</field>
+            <field name="jumlah">2</field>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_olah_pangan')])]"/>
+        </record>
+        <record id="demo_butuh_4" model="guyub.kebutuhan.kerja">
+            <field name="petugas_id" ref="demo_user_operator_polresta"/>
+            <field name="instansi_id" ref="demo_polresta_sleman"/>
+            <field name="usaha_id" ref="demo_usaha_pabrik"/>
+            <field name="posisi">Operator Jahit</field>
+            <field name="jumlah">10</field>
+            <field name="keahlian_ids" eval="[(6, 0, [ref('keahlian_menjahit'), ref('keahlian_operator_mesin')])]"/>
+            <field name="pendidikan_min">3_sma</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_guyub_pencari_kerja_list" model="ir.ui.view">
+        <field name="name">guyub.pencari.kerja.list</field>
+        <field name="model">guyub.pencari.kerja</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_verifikasi" type="object" string="Verifikasi"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                </header>
+                <field name="name"/>
+                <field name="usia"/>
+                <field name="jenis_kelamin"/>
+                <field name="desa_id"/>
+                <field name="pendidikan"/>
+                <field name="keahlian_ids" widget="many2many_tags"/>
+                <field name="petugas_id" widget="many2one_avatar_user"/>
+                <field name="mungkin_ganda" groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                <field name="state" widget="badge" decoration-success="state == 'terverifikasi'"
+                       decoration-info="state == 'baru'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_guyub_pencari_kerja_form" model="ir.ui.view">
+        <field name="name">guyub.pencari.kerja.form</field>
+        <field name="model">guyub.pencari.kerja</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <header>
+                    <button name="action_verifikasi" type="object" string="Verifikasi" class="btn-primary"
+                            invisible="state != 'baru' or not id"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="guyub_bisa_ubah" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nama" readonly="not guyub_bisa_ubah"/></h1>
+                    </div>
+                    <group>
+                        <group string="Data Diri">
+                            <field name="usia" readonly="not guyub_bisa_ubah"/>
+                            <field name="jenis_kelamin" readonly="not guyub_bisa_ubah"/>
+                            <field name="desa_id" readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                            <field name="kontak" readonly="not guyub_bisa_ubah"/>
+                        </group>
+                        <group string="Pendidikan dan Keahlian">
+                            <field name="pendidikan" readonly="not guyub_bisa_ubah"/>
+                            <field name="keahlian_ids" widget="many2many_tags"
+                                   readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                            <field name="minat_ids" widget="many2many_tags"
+                                   readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Persetujuan">
+                            <field name="persetujuan" readonly="not guyub_bisa_ubah"/>
+                            <field name="tanggal_persetujuan" invisible="not id"/>
+                        </group>
+                        <group string="Pendataan">
+                            <field name="petugas_id" readonly="1"/>
+                            <field name="instansi_id" readonly="1"/>
+                            <field name="sambang_id" readonly="not guyub_bisa_ubah"
+                                   options="{'no_create': True}" domain="[('petugas_id', '=', uid)]"/>
+                            <field name="verifikator_id" invisible="not verifikator_id"/>
+                            <field name="tanggal_verifikasi" invisible="not verifikator_id"/>
+                        </group>
+                    </group>
+                    <notebook groups="jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                        <page string="Data Serupa" name="serupa" invisible="not mungkin_ganda">
+                            <field name="mungkin_ganda" invisible="1"/>
+                            <field name="ganda_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="usia"/>
+                                    <field name="desa_id"/>
+                                    <field name="kontak"/>
+                                    <field name="petugas_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_guyub_pencari_kerja_search" model="ir.ui.view">
+        <field name="name">guyub.pencari.kerja.search</field>
+        <field name="model">guyub.pencari.kerja</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="desa_id"/>
+                <field name="keahlian_ids"/>
+                <field name="minat_ids"/>
+                <filter name="milik_saya" string="Didata Saya" domain="[('petugas_id', '=', uid)]"/>
+                <separator/>
+                <filter name="baru" string="Baru" domain="[('state', '=', 'baru')]"/>
+                <filter name="terverifikasi" string="Diverifikasi" domain="[('state', '=', 'terverifikasi')]"/>
+                <separator/>
+                <filter name="ganda" string="Kemungkinan Ganda" domain="[('mungkin_ganda', '=', True)]"
+                        groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_desa" string="Kalurahan/Kelurahan" context="{'group_by': 'desa_id'}"/>
+                    <filter name="per_pendidikan" string="Pendidikan" context="{'group_by': 'pendidikan'}"/>
+                    <filter name="per_status" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guyub_pencari_kerja" model="ir.actions.act_window">
+        <field name="name">Pencari Kerja</field>
+        <field name="res_model">guyub.pencari.kerja</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

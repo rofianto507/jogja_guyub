@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO: instansi tiga pilar.
+    Belum dicocokkan dengan sumber resmi: nama dan susunan satuan, terutama
+    nomor Kodim, nama Koramil, dan nama OPD. Cocokkan sebelum presentasi.
+    Satuan tingkat kapanewon dan kalurahan hanya contoh untuk tiga area:
+    Depok (Sleman), Sewon (Bantul), Gondokusuman (Kota Yogyakarta).
+-->
+<odoo>
+    <data noupdate="1">
+
+        <!-- ═══ POLRI ═══ -->
+        <record id="demo_polda_diy" model="guyub.instansi">
+            <field name="name">Polda D.I. Yogyakarta</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">DIY</field>
+        </record>
+        <record id="demo_polresta_sleman" model="guyub.instansi">
+            <field name="name">Polresta Sleman</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_polda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_04')])]"/>
+        </record>
+        <record id="demo_polres_bantul" model="guyub.instansi">
+            <field name="name">Polres Bantul</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_polda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_02')])]"/>
+        </record>
+        <record id="demo_polres_kulon_progo" model="guyub.instansi">
+            <field name="name">Polres Kulon Progo</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_polda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_01')])]"/>
+        </record>
+        <record id="demo_polres_gunungkidul" model="guyub.instansi">
+            <field name="name">Polres Gunungkidul</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_polda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_03')])]"/>
+        </record>
+        <record id="demo_polresta_yogyakarta" model="guyub.instansi">
+            <field name="name">Polresta Yogyakarta</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_polda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_71')])]"/>
+        </record>
+        <record id="demo_polsek_depok" model="guyub.instansi">
+            <field name="name">Polsek Depok Sleman</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_polresta_sleman"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_04_07')])]"/>
+        </record>
+        <record id="demo_polsek_sewon" model="guyub.instansi">
+            <field name="name">Polsek Sewon</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_polres_bantul"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_02_15')])]"/>
+        </record>
+        <record id="demo_polsek_gondokusuman" model="guyub.instansi">
+            <field name="name">Polsek Gondokusuman</field>
+            <field name="pilar">POLRI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_polresta_yogyakarta"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_71_03')])]"/>
+        </record>
+
+        <!-- ═══ TNI ═══ -->
+        <record id="demo_korem_072" model="guyub.instansi">
+            <field name="name">Korem 072/Pamungkas</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">DIY</field>
+        </record>
+        <record id="demo_kodim_sleman" model="guyub.instansi">
+            <field name="name">Kodim 0732/Sleman</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_korem_072"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_04')])]"/>
+        </record>
+        <record id="demo_kodim_bantul" model="guyub.instansi">
+            <field name="name">Kodim 0729/Bantul</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_korem_072"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_02')])]"/>
+        </record>
+        <record id="demo_kodim_kulon_progo" model="guyub.instansi">
+            <field name="name">Kodim 0731/Kulon Progo</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_korem_072"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_01')])]"/>
+        </record>
+        <record id="demo_kodim_gunungkidul" model="guyub.instansi">
+            <field name="name">Kodim 0730/Gunungkidul</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_korem_072"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_03')])]"/>
+        </record>
+        <record id="demo_kodim_yogyakarta" model="guyub.instansi">
+            <field name="name">Kodim 0734/Kota Yogyakarta</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_korem_072"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_71')])]"/>
+        </record>
+        <record id="demo_koramil_depok" model="guyub.instansi">
+            <field name="name">Koramil Depok Sleman</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_kodim_sleman"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_04_07')])]"/>
+        </record>
+        <record id="demo_koramil_sewon" model="guyub.instansi">
+            <field name="name">Koramil Sewon</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_kodim_bantul"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_02_15')])]"/>
+        </record>
+        <record id="demo_koramil_gondokusuman" model="guyub.instansi">
+            <field name="name">Koramil Gondokusuman</field>
+            <field name="pilar">TNI</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_kodim_yogyakarta"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_71_03')])]"/>
+        </record>
+
+        <!-- ═══ PEMERINTAH DAERAH ═══ -->
+        <record id="demo_pemda_diy" model="guyub.instansi">
+            <field name="name">Pemerintah Daerah DIY</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">DIY</field>
+        </record>
+        <record id="demo_opd_tenaga_kerja" model="guyub.instansi">
+            <field name="name">Dinas Tenaga Kerja dan Transmigrasi DIY</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">DIY</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+        </record>
+        <record id="demo_opd_sosial" model="guyub.instansi">
+            <field name="name">Dinas Sosial DIY</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">DIY</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+        </record>
+        <record id="demo_opd_bpbd" model="guyub.instansi">
+            <field name="name">BPBD DIY</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">DIY</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+        </record>
+        <record id="demo_pemkab_sleman" model="guyub.instansi">
+            <field name="name">Pemerintah Kabupaten Sleman</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_04')])]"/>
+        </record>
+        <record id="demo_pemkab_bantul" model="guyub.instansi">
+            <field name="name">Pemerintah Kabupaten Bantul</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_02')])]"/>
+        </record>
+        <record id="demo_pemkab_kulon_progo" model="guyub.instansi">
+            <field name="name">Pemerintah Kabupaten Kulon Progo</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_01')])]"/>
+        </record>
+        <record id="demo_pemkab_gunungkidul" model="guyub.instansi">
+            <field name="name">Pemerintah Kabupaten Gunungkidul</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_03')])]"/>
+        </record>
+        <record id="demo_pemkot_yogyakarta" model="guyub.instansi">
+            <field name="name">Pemerintah Kota Yogyakarta</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KABUPATEN</field>
+            <field name="parent_id" ref="demo_pemda_diy"/>
+            <field name="kabupaten_ids" eval="[(6, 0, [ref('kab_34_71')])]"/>
+        </record>
+        <record id="demo_kapanewon_depok" model="guyub.instansi">
+            <field name="name">Kapanewon Depok</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_pemkab_sleman"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_04_07')])]"/>
+        </record>
+        <record id="demo_kapanewon_sewon" model="guyub.instansi">
+            <field name="name">Kapanewon Sewon</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_pemkab_bantul"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_02_15')])]"/>
+        </record>
+        <record id="demo_kemantren_gondokusuman" model="guyub.instansi">
+            <field name="name">Kemantren Gondokusuman</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KECAMATAN</field>
+            <field name="parent_id" ref="demo_pemkot_yogyakarta"/>
+            <field name="kecamatan_ids" eval="[(6, 0, [ref('kec_34_71_03')])]"/>
+        </record>
+        <record id="demo_kalurahan_caturtunggal" model="guyub.instansi">
+            <field name="name">Kalurahan Caturtunggal</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KALURAHAN</field>
+            <field name="parent_id" ref="demo_kapanewon_depok"/>
+            <field name="desa_ids" eval="[(6, 0, [ref('desa_34_04_07_2001')])]"/>
+        </record>
+        <record id="demo_kalurahan_condongcatur" model="guyub.instansi">
+            <field name="name">Kalurahan Condongcatur</field>
+            <field name="pilar">PEMDA</field>
+            <field name="tingkat">KALURAHAN</field>
+            <field name="parent_id" ref="demo_kapanewon_depok"/>
+            <field name="desa_ids" eval="[(6, 0, [ref('desa_34_04_07_2003')])]"/>
+        </record>
+    </data>
+</odoo>

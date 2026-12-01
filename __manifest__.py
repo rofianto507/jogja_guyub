@@ -1,0 +1,41 @@
+{
+    'name': 'Guyub',
+    'version': '19.0.1.2.0',
+    'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
+    'description': """
+Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
+
+Prototipe platform kolaborasi tiga pilar (Polri, TNI, Pemerintah Daerah).
+
+Tahap A: wilayah D.I. Yogyakarta, instansi tiga pilar, peran pengguna, dan akun demo.
+Tahap B1: data dan hak akses sambang, pencari kerja, usaha, dan kebutuhan tenaga kerja.
+Tahap B2: tampilan, verifikasi pencari kerja, penanda data serupa, dan data demo pendataan.
+""",
+    'category': 'Tools',
+    'author': 'Cv Sel Studio',
+    'website': 'https://selstudio.id',
+    'depends': ['base', 'web', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'security/rules.xml',
+        'data/sequence.xml',
+        'data/keahlian.xml',
+        'data/wilayah_diy.xml',
+        'views/wilayah_views.xml',
+        'views/instansi_views.xml',
+        'views/res_users_views.xml',
+        'views/sambang_views.xml',
+        'views/pencari_kerja_views.xml',
+        'views/usaha_views.xml',
+        'views/menu.xml',
+    ],
+    'demo': [
+        'demo/00_instansi.xml',
+        'demo/01_users.xml',
+        'demo/02_pendataan.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+}
