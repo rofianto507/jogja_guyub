@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -20,6 +20,7 @@ Tahap E1: perhitungan indikator dashboard pimpinan.
 Tahap E2: layar dashboard dengan filter, kartu angka, dan peta bertingkat.
 Tahap E3: grafik, daftar lewat tenggat, dan tabel capaian wilayah.
 Tahap F1: jalur data aplikasi lapangan.
+Tahap F2: halaman aplikasi lapangan dengan Beranda dan Tugas.
 Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sistem ini.
 """,
     'category': 'Tools',
@@ -45,6 +46,7 @@ Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sist
         'views/masalah_views.xml',
         'views/poliran_views.xml',
         'views/dashboard_views.xml',
+        'views/lapangan_templates.xml',
         'views/menu.xml',
     ],
     # Leaflet dan ECharts tidak dimasukkan ke bundel; dimuat dashboard hanya bila belum tersedia

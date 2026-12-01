@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Berdiri sendiri: tidak memakai layout atau bundel aset Odoo -->
+    <template id="lapangan_halaman" name="Guyub Lapangan">&lt;!DOCTYPE html&gt;
+        <html lang="id">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="theme-color" content="#12355b"/>
+                <title>Guyub Lapangan</title>
+                <link rel="stylesheet" t-attf-href="/jogja_guyub/static/lapangan/app.css?v={{ versi }}"/>
+            </head>
+            <body>
+                <header class="atas">
+                    <button type="button" id="kembali" class="kembali" aria-label="Kembali" hidden="hidden">&#8592;</button>
+                    <h1 id="judul">Guyub</h1>
+                </header>
+                <main id="isi" aria-live="polite">
+                    <p class="kosong">Memuat...</p>
+                </main>
+                <nav id="menu" class="menu" hidden="hidden"/>
+                <div id="pesan" class="pesan" role="alert" hidden="hidden"/>
+                <noscript><p class="kosong">Aplikasi ini memerlukan JavaScript.</p></noscript>
+                <script t-attf-src="/jogja_guyub/static/lapangan/app.js?v={{ versi }}" defer="defer"/>
+            </body>
+        </html>
+    </template>
+</odoo>

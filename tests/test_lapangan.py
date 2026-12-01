@@ -349,3 +349,37 @@ class TestLapangan(HttpCase):
         self.env.registry.clear_cache()
         self.masuk(self.bhabin2)
         self.ambil('awal', 403)
+
+    # ── Halaman aplikasi ──
+
+    def test_halaman_perlu_masuk_dan_kembali_ke_aplikasi(self):
+        self.authenticate(None, None)
+        r = self.url_open('/guyub', allow_redirects=False)
+        self.assertIn(r.status_code, (302, 303))
+        self.assertIn('/web/login', r.headers['Location'])
+        self.assertIn('redirect=%2Fguyub', r.headers['Location'])
+
+    def test_halaman_kosong_dengan_kebijakan_ketat(self):
+        self.masuk(self.bhabin)
+        r = self.url_open('/guyub', allow_redirects=False)
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.text.lstrip().startswith('<!DOCTYPE html>'), r.text[:80])
+        kebijakan = r.headers['Content-Security-Policy']
+        for bagian in ("default-src 'self'", "script-src 'self'", "frame-ancestors 'none'"):
+            self.assertIn(bagian, kebijakan)
+        self.assertNotIn('unsafe-inline', kebijakan)
+        self.assertEqual(r.headers['X-Frame-Options'], 'DENY')
+        # Tanpa bundel backend, tanpa skrip sebaris, dan tanpa data pengguna di halaman
+        self.assertNotIn('web.assets', r.text)
+        self.assertNotIn(self.bhabin.name, r.text)
+        self.assertNotIn(self.polsek.name, r.text)
+        for tag in r.text.split('<script')[1:]:
+            self.assertIn('src="/jogja_guyub/static/lapangan/app.js', tag.split('>')[0])
+        for jalur in ('app.js', 'app.css'):
+            self.assertEqual(self.url_open('/jogja_guyub/static/lapangan/%s' % jalur).status_code,
+                             200, jalur)
+
+    def test_aset_lapangan_tidak_masuk_bundel_backend(self):
+        bundel = self.env['ir.qweb']._get_asset_bundle('web.assets_backend')
+        berkas = [aset.url for aset in bundel.javascripts + bundel.stylesheets if aset.url]
+        self.assertFalse([b for b in berkas if 'jogja_guyub/static/lapangan' in b])
