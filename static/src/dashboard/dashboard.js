@@ -25,6 +25,7 @@ const WARNA_KOSONG = "#d5d9de";
 // Cukup gelap agar batas wilayah bernilai nol tetap terlihat
 const GARIS = { color: "#8aa4b8", weight: 1 };
 const GARIS_SOROT = { color: "#12355b", weight: 3 };
+const WARNA_TITIK = { belum: "#d9480f", selesai: "#2f9e44", giat: "#5f3dc4" };
 
 export class GuyubDashboard extends Component {
     static template = "jogja_guyub.Dashboard";
@@ -46,6 +47,8 @@ export class GuyubDashboard extends Component {
             periode: "semua",
             pilar: "",
             kategori: 0,
+            titik: { masalah: false, giat: false },
+            dataTitik: null,
             jejak: [{ tingkat: "diy", id: false, nama: "D.I. Yogyakarta" }],
         });
         this.geometri = new Map();
@@ -53,6 +56,8 @@ export class GuyubDashboard extends Component {
         this.peta = null;
         this.lapisanPeta = null;
         this.wilayahTergambar = null;
+        this.lapisanTitik = null;
+        this.saringAktif = null;
 
         onWillStart(async () => {
             // Jangan memuat ulang bila sudah ada: global milik modul lain tidak boleh tertimpa
@@ -93,6 +98,8 @@ export class GuyubDashboard extends Component {
             .addTo(this.peta);
         this.peta.setView([-7.88, 110.42], 10);
         L.tileLayer(UBIN, { maxZoom: 19 }).addTo(this.peta);
+        // Panel sendiri agar titik tetap di atas wilayah yang disorot
+        this.peta.createPane("guyubTitik").style.zIndex = 450;
         this.pengamat = new ResizeObserver(() => this.paskan());
         this.pengamat.observe(this.petaRef.el);
     }
@@ -131,6 +138,9 @@ export class GuyubDashboard extends Component {
         };
         this.state.memuat = true;
         this.state.gagal = false;
+        this.saringAktif = saring;
+        this.state.dataTitik = null;
+        this.gambarTitik();
         try {
             const kunci = tempat.tingkat + ":" + tempat.id;
             if (!this.geometri.has(kunci)) {
@@ -145,6 +155,9 @@ export class GuyubDashboard extends Component {
             this.state.data = data;
             this.gambar(kunci);
             this.gambarGrafik();
+            if (this.pakaiTitik) {
+                await this.muatTitik();
+            }
         } catch (galat) {
             if (nomor === this.urutan) {
                 this.state.gagal = true;
@@ -290,6 +303,108 @@ export class GuyubDashboard extends Component {
         this.wilayahTergambar = kunci;
     }
 
+    // Titik lokasi
+
+    get pakaiTitik() {
+        return this.state.titik.masalah || this.state.titik.giat;
+    }
+
+    async muatTitik() {
+        const nomor = this.urutan;
+        const hasil = await this.orm.call("guyub.dashboard", "titik", [this.saringAktif]);
+        if (nomor === this.urutan) {
+            this.state.dataTitik = hasil;
+            this.gambarTitik();
+        }
+    }
+
+    ubahTitik(jenis) {
+        this.state.titik[jenis] = !this.state.titik[jenis];
+        // Saat dashboard masih memuat, titik diambil oleh muat()
+        if (this.pakaiTitik && !this.state.dataTitik && !this.state.memuat && this.saringAktif) {
+            this.muatTitik();
+        } else {
+            this.gambarTitik();
+        }
+    }
+
+    warnaTitik(jenis, titik) {
+        if (jenis === "giat") {
+            return WARNA_TITIK.giat;
+        }
+        return titik.selesai ? WARNA_TITIK.selesai : WARNA_TITIK.belum;
+    }
+
+    isiTooltipTitik(titik) {
+        const wadah = document.createElement("div");
+        const nomor = document.createElement("strong");
+        nomor.textContent = titik.nomor;
+        wadah.append(nomor);
+        for (const teks of [titik.keterangan, titik.desa]) {
+            const baris = document.createElement("div");
+            baris.textContent = teks;
+            wadah.append(baris);
+        }
+        return wadah;
+    }
+
+    gambarTitik() {
+        if (this.lapisanTitik) {
+            this.lapisanTitik.remove();
+            this.lapisanTitik = null;
+        }
+        if (!this.peta || !this.state.dataTitik) {
+            return;
+        }
+        const L = window.L;
+        this.lapisanTitik = L.layerGroup();
+        // Giat digambar lebih dulu agar permasalahan berada di atasnya
+        for (const [jenis, model] of [["giat", "guyub.sambang"], ["masalah", "guyub.masalah"]]) {
+            if (!this.state.titik[jenis]) {
+                continue;
+            }
+            for (const titik of this.state.dataTitik[jenis].baris) {
+                const tanda = L.circleMarker([titik.lintang, titik.bujur], {
+                    pane: "guyubTitik",
+                    radius: jenis === "giat" ? 4.5 : 6,
+                    color: "#ffffff",
+                    weight: 1.5,
+                    fillColor: this.warnaTitik(jenis, titik),
+                    fillOpacity: 0.95,
+                });
+                tanda.bindTooltip(() => this.isiTooltipTitik(titik));
+                tanda.on("click", () => this.bukaCatatan(model, titik.id));
+                this.lapisanTitik.addLayer(tanda);
+            }
+        }
+        this.lapisanTitik.addTo(this.peta);
+    }
+
+    get legendaTitik() {
+        const data = this.state.dataTitik;
+        if (!data) {
+            return [];
+        }
+        const butir = [];
+        const tambah = (warna, teks, jumlah) => butir.push({ warna: warna, teks: teks + " (" + jumlah + ")" });
+        if (this.state.titik.masalah) {
+            const selesai = data.masalah.baris.filter((t) => t.selesai).length;
+            tambah(WARNA_TITIK.belum, "Permasalahan belum selesai", data.masalah.baris.length - selesai);
+            tambah(WARNA_TITIK.selesai, "Permasalahan selesai", selesai);
+        }
+        if (this.state.titik.giat) {
+            tambah(WARNA_TITIK.giat, "Giat lapangan", data.giat.baris.length);
+        }
+        for (const [jenis, nama] of [["masalah", "permasalahan"], ["giat", "giat"]]) {
+            const isi = data[jenis];
+            if (this.state.titik[jenis] && isi.jumlah > isi.baris.length) {
+                butir.push({ warna: "transparent",
+                             teks: "Titik " + nama + ": " + isi.baris.length + " dari " + isi.jumlah });
+            }
+        }
+        return butir;
+    }
+
     // Tindakan pengguna
 
     telusuri(id, nama) {
@@ -401,10 +516,14 @@ export class GuyubDashboard extends Component {
     // Daftar
 
     bukaMasalah(id) {
-        // Daftar ini sudah disaring menurut hak lihat pengguna; form tetap diperiksa server
+        this.bukaCatatan("guyub.masalah", id);
+    }
+
+    bukaCatatan(model, id) {
+        // Daftar dan titik sudah disaring menurut hak lihat pengguna; form tetap diperiksa server
         this.action.doAction({
             type: "ir.actions.act_window",
-            res_model: "guyub.masalah",
+            res_model: model,
             res_id: id,
             views: [[false, "form"]],
         });
@@ -442,6 +561,8 @@ export class GuyubDashboard extends Component {
             { kode: "kolaborasi", judul: "Kegiatan Kolaborasi Tiga Pilar", nilai: a.kolaborasi,
               rinci: a.kolaborasi_lengkap + " di antaranya lengkap 3 pilar" },
             { kode: "masalah", judul: "Permasalahan", nilai: a.masalah, rinci: "Tercatat, tanpa yang ditolak" },
+            { kode: "kamtibmas", judul: "Laporan Kamtibmas", nilai: a.kamtibmas,
+              rinci: "Terverifikasi, " + a.kamtibmas_selesai + " sudah selesai" },
             { kode: "selesai", judul: "Selesai", nilai: a.selesai, rinci: a.belum + " belum selesai" },
             { kode: "persen", judul: "Capaian Selesai", nilai: this.persen(c.persen_selesai),
               rinci: c.selesai + " dari " + c.terverifikasi + " terverifikasi" },
@@ -453,12 +574,18 @@ export class GuyubDashboard extends Component {
                 { kode: "pencari", judul: "Masyarakat Terdata POLIRAN", nilai: a.pencari,
                   rinci: a.pencari_terverifikasi + " diverifikasi, " + a.pencari_baru + " baru" },
                 { kode: "peserta", judul: "Peserta Pelatihan", nilai: a.peserta, rinci: "Orang terdaftar" },
+                { kode: "lulus", judul: "Lulus Pelatihan", nilai: a.lulus, rinci: "Orang dinyatakan lulus" },
                 { kode: "terserap", judul: "Terserap Kerja", nilai: a.terserap, rinci: "Orang berstatus diterima" },
                 { kode: "kebutuhan", judul: "Posisi Kerja Dibutuhkan", nilai: a.kebutuhan,
                   rinci: "Sisa posisi yang masih dibuka" }
             );
         }
-        // Jumlahnya selalu genap (10 untuk yang berhak melihat POLIRAN, 6 untuk lainnya)
+        if (!this.state.pilihan.boleh_poliran) {
+            kartu.push({ kode: "terverifikasi", judul: "Laporan Terverifikasi",
+                         nilai: this.persen(a.persen_terverifikasi),
+                         rinci: a.terverifikasi + " dari " + a.masalah + " tercatat" });
+        }
+        // Jumlahnya selalu genap (12 untuk yang berhak melihat POLIRAN, 8 untuk lainnya)
         // agar baris kartu terisi penuh di tiap lebar layar; lihat dashboard.css
         return kartu;
     }

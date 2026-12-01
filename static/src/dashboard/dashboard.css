@@ -444,37 +444,63 @@
     }
 }
 
-/* 10 kartu: 2, 5, atau 10 kolom. 6 kartu: 2, 3, atau 6 kolom. */
+/* 12 kartu: 2, 4, atau 6 kolom. 8 kartu: 2, 4, atau 8 kolom. */
 @media (min-width: 769px) {
-    .guyub-dashboard .guyub-kartu-10 {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+    .guyub-dashboard .guyub-kartu-12,
+    .guyub-dashboard .guyub-kartu-8 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .guyub-dashboard .guyub-kartu-6 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-/* Di lebar menengah sebagian judul menjadi dua baris; ruangnya disamakan agar angka sejajar */
-@media (min-width: 769px) and (max-width: 1365px) {
+    /* Sebagian judul menjadi dua baris; ruangnya disamakan agar angka sejajar */
     .guyub-dashboard .guyub-kartu h2 {
         min-height: 31px;
     }
 }
 
 @media (min-width: 1200px) {
-    .guyub-dashboard .guyub-kartu-6 {
+    .guyub-dashboard .guyub-kartu-12 {
         grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 1800px) {
-    .guyub-dashboard .guyub-kartu-10 {
-        grid-template-columns: repeat(10, minmax(0, 1fr));
+@media (min-width: 1500px) {
+    .guyub-dashboard .guyub-kartu-8 {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
     }
+}
 
-    /* Kartu sempit membuat judul berbaris lebih banyak; angka tetap sejajar */
-    .guyub-dashboard .guyub-kartu-10 h2 {
-        min-height: 47px;
-    }
+/* Saklar titik peta, dipisahkan dari pilihan lapisan warna */
+.guyub-dashboard .guyub-saklar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.guyub-dashboard .guyub-lapisan .guyub-saklar button {
+    border-style: dashed;
+}
+
+.guyub-dashboard .guyub-lapisan .guyub-saklar button.guyub-aktif {
+    border-style: solid;
+}
+
+.guyub-dashboard .guyub-legenda i.guyub-bulat {
+    width: 11px;
+    height: 11px;
+    border: 0;
+    border-radius: 50%;
+}
+
+.guyub-dashboard .guyub-gulir-tinggi {
+    max-height: 440px;
+}
+
+/* Satuan bawahan menjorok di bawah atasannya */
+.guyub-dashboard .guyub-tabel td.guyub-jenjang-1 {
+    padding-left: 28px;
+}
+
+.guyub-dashboard .guyub-tabel td.guyub-jenjang-2 {
+    padding-left: 48px;
 }

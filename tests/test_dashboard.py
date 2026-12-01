@@ -13,8 +13,8 @@ from odoo.tests import new_test_user, tagged
 
 from .test_alur import BUKTI, KasusAlur
 
-KUNCI_POLIRAN = ('pencari', 'pencari_baru', 'pencari_terverifikasi', 'peserta', 'terserap',
-                 'kebutuhan')
+KUNCI_POLIRAN = ('pencari', 'pencari_baru', 'pencari_terverifikasi', 'peserta', 'lulus',
+                 'terserap', 'kebutuhan')
 
 
 class KasusDashboard(KasusAlur):
@@ -75,7 +75,7 @@ class TestAksesDashboard(KasusDashboard):
         publik = self.env.ref('base.public_user')
         for user in (tanpa, portal, publik):
             Model = self.sebagai(user, 'guyub.dashboard')
-            for metode in ('pilihan', 'ambil', 'geometri'):
+            for metode in ('pilihan', 'ambil', 'geometri', 'titik'):
                 with self.assertRaises(AccessError, msg='%s %s' % (user.login, metode)) as tolak:
                     getattr(Model, metode)()
                 # Harus ditolak pemeriksaan dashboard sendiri, bukan kebetulan oleh ACL wilayah
@@ -253,6 +253,9 @@ class TestIndikator(KasusDashboard):
                     'name': nama, 'lembaga_id': lembaga.id, 'keahlian_id': jahit.id,
                     'tanggal_mulai': '2030-01-01', 'tanggal_selesai': '2030-01-02'})
                 self.jalankan(self.poliran, kelas, 'action_daftarkan', warga[0].ids)
+            # Lulus di satu kelas tetap dihitung satu orang
+            self.jalankan(self.poliran, kelas, 'action_mulai')
+            self.jalankan(self.poliran, kelas.peserta_ids, 'action_lulus')
             usaha = self.baru(self.petugas, 'guyub.usaha',
                               self.nilai_usaha(desa_id=self.sini.id))
             butuh = self.baru(self.petugas, 'guyub.kebutuhan.kerja', {
@@ -261,7 +264,7 @@ class TestIndikator(KasusDashboard):
             self.jalankan(self.poliran, butuh, 'action_usulkan', warga[1].ids)
             self.jalankan(self.poliran, butuh.penyaluran_ids, 'action_terima')
 
-        self.assertEqual(self.selisih(buat, KUNCI_POLIRAN), (3, 1, 2, 1, 1, 3))
+        self.assertEqual(self.selisih(buat, KUNCI_POLIRAN), (3, 1, 2, 1, 1, 1, 3))
 
     def test_periode(self):
         lama = fields.Date.today() - timedelta(days=800)
@@ -290,6 +293,24 @@ class TestIndikator(KasusDashboard):
         self.assertEqual(str(hari_wib(waktu)), '2026-02-01')
         self.assertEqual(str(awal_hari_utc(fields.Date.to_date('2026-02-01'))),
                          '2026-01-31 17:00:00')
+
+    def test_angka_kamtibmas_dan_terverifikasi(self):
+        kamtibmas = self.env.ref('jogja_guyub.kategori_kamtibmas').id
+        sebelum = self.ambil()['angka']
+
+        def buat():
+            self.lapor(kategori_id=kamtibmas)                         # belum diverifikasi
+            self.proses(self.lapor(kategori_id=kamtibmas), 'terverifikasi')
+            self.proses(self.lapor(kategori_id=kamtibmas), 'selesai')
+            self.proses(self.lapor(), 'terverifikasi')
+
+        self.assertEqual(self.selisih(buat, ('kamtibmas', 'kamtibmas_selesai', 'terverifikasi',
+                                             'masalah')), (2, 1, 3, 4))
+        sesudah = self.ambil()
+        # Angka kartu sama dengan jumlah warna lapisan peta Kamtibmas
+        self.assertEqual(sesudah['angka']['kamtibmas'], sum(sesudah['peta']['kamtibmas'].values()))
+        if not sebelum['masalah']:
+            self.assertEqual(sesudah['angka']['persen_terverifikasi'], 75.0)
 
     def test_filter_pilar(self):
         def buat():
@@ -339,6 +360,123 @@ class TestIndikator(KasusDashboard):
         self.assertEqual([len(hasil['tren'][k]) for k in ('bulan', 'giat', 'masalah')],
                          [12, 12, 12])
         self.assertGreaterEqual(hasil['tren']['masalah'][-1], 1)
+
+
+@tagged('post_install', '-at_install', 'jogja_guyub')
+class TestKinerja(KasusDashboard):
+
+    def kinerja(self, user, **saring):
+        return self.ambil(user, **saring)['kinerja']
+
+    def satuan(self, user, **saring):
+        return {b['id']: b for b in self.kinerja(user, **saring)['satuan']}
+
+    def test_hanya_pimpinan_operator_posko_admin(self):
+        for user in (self.petugas, self.petugas2, self.babinsa, self.staf_dinas,
+                     self.petugas_pemda):
+            self.assertIs(self.kinerja(user), False, user.login)
+        for user in (self.pimpinan, self.operator, self.posko, self.admin, self.pimpinan_tni,
+                     self.operator_dinas, self.pimpinan_dinas):
+            self.assertIsInstance(self.kinerja(user), dict, user.login)
+
+    def test_satuan_dibatasi_cakupan(self):
+        milik = {self.polres.id, self.polsek.id}
+        for user in (self.pimpinan, self.operator):
+            self.assertEqual(set(self.satuan(user)), milik, user.login)
+        self.assertEqual(set(self.satuan(self.operator_lain)), {self.polres_lain.id})
+        self.assertEqual(set(self.satuan(self.pimpinan_tni)),
+                         {self.tni.id, self.koramil.id, self.koramil_lain.id})
+        # Satuan tingkat DIY tidak diperingkat; Pemda tidak mencatat giat
+        semua = self.satuan(self.posko)
+        self.assertTrue(milik | {self.polres_lain.id, self.tni.id, self.koramil.id} <= set(semua))
+        self.assertFalse({self.polda.id, self.pemda.id, self.dinas.id} & set(semua))
+        self.assertEqual(self.satuan(self.pimpinan_dinas), {})
+        self.assertEqual(set(self.satuan(self.posko, pilar='TNI')) & milik, set())
+
+    def test_angka_satuan_memuat_bawahan(self):
+        self.giat(self.petugas)
+        self.giat(self.petugas, [self.tni])
+        self.giat(self.operator)
+        self.proses(self.lapor(self.petugas), 'selesai')
+        self.proses(self.lapor(self.petugas), 'didisposisi',
+                    tenggat=fields.Date.today() - timedelta(days=5))
+        self.lapor(self.operator)
+        ditolak = self.lapor(self.petugas)
+        self.jalankan(self.posko, ditolak, 'action_tolak', 'Uji')
+        baris = self.satuan(self.pimpinan)
+        kunci = ('giat', 'kolaborasi', 'laporan', 'selesai', 'lewat')
+        self.assertEqual(tuple(baris[self.polsek.id][k] for k in kunci), (2, 1, 2, 1, 1))
+        self.assertEqual(tuple(baris[self.polres.id][k] for k in kunci), (3, 1, 3, 1, 1))
+        self.assertEqual(baris[self.polsek.id]['persen_selesai'], 50.0)
+        self.assertEqual((baris[self.polres.id]['jenjang'], baris[self.polsek.id]['jenjang']),
+                         (0, 1))
+        urutan = [b['id'] for b in self.kinerja(self.pimpinan)['satuan']]
+        self.assertEqual(urutan, [self.polres.id, self.polsek.id])
+
+    def test_penanggung_jawab_mengikuti_cakupan(self):
+        self.proses(self.lapor(self.petugas), 'selesai')
+        self.proses(self.lapor(self.petugas), 'ditangani',
+                    tenggat=fields.Date.today() - timedelta(days=5))
+
+        def dinas(user):
+            return [b for b in self.kinerja(user)['penanggung_jawab'] if b['id'] == self.dinas.id]
+
+        # Pencatat, atasan pencatat, instansi penanggung jawab, dan Posko melihatnya
+        for user in (self.pimpinan, self.operator_dinas, self.pimpinan_dinas, self.posko):
+            self.assertEqual(len(dinas(user)), 1, user.login)
+        satu = dinas(self.pimpinan)[0]
+        self.assertEqual(tuple(satu[k] for k in ('ditugasi', 'selesai', 'belum', 'lewat')),
+                         (2, 1, 1, 1))
+        for user in (self.operator_lain, self.pimpinan_tni):
+            self.assertFalse(dinas(user), user.login)
+
+
+@tagged('post_install', '-at_install', 'jogja_guyub')
+class TestTitikPeta(KasusDashboard):
+
+    def titik(self, user, **saring):
+        saring.setdefault('tingkat', 'desa')
+        saring.setdefault('wilayah_id', self.sini.id)
+        return self.sebagai(user, 'guyub.dashboard').titik(saring)
+
+    def ids(self, user, jenis, **saring):
+        return {t['id'] for t in self.titik(user, **saring)[jenis]['baris']}
+
+    def test_titik_mengikuti_hak_lihat(self):
+        lokasi = {'latitude': -7.9, 'longitude': 110.5}
+        masalah = self.lapor(self.petugas, judul='Uji Judul Titik', uraian='Uji uraian titik',
+                             **lokasi)
+        giat = self.giat(self.petugas, uraian='Uji uraian giat titik', **lokasi)
+        tanpa = self.lapor(self.petugas)
+        for jenis, rec in (('masalah', masalah), ('giat', giat)):
+            for user in (self.petugas, self.petugas2, self.operator, self.operator_lain,
+                         self.pimpinan, self.pimpinan_tni, self.babinsa, self.operator_dinas,
+                         self.posko, self.admin):
+                # Persis sama dengan yang bisa dibuka pengguna itu sendiri
+                self.assertEqual(rec.id in self.ids(user, jenis), self.terlihat(user, rec),
+                                 '%s %s' % (jenis, user.login))
+            self.assertIn(rec.id, self.ids(self.posko, jenis))
+        self.assertNotIn(masalah.id, self.ids(self.operator_lain, 'masalah'))
+        self.assertNotIn(tanpa.id, self.ids(self.posko, 'masalah'))
+        teks = json.dumps(self.titik(self.posko))
+        for bocor in ('Uji Judul Titik', 'uraian titik', 'uraian giat titik'):
+            self.assertNotIn(bocor, teks)
+
+    def test_titik_mengikuti_filter(self):
+        lokasi = {'latitude': -7.9, 'longitude': 110.5}
+        polisi = self.lapor(self.petugas, **lokasi)
+        tentara = self.lapor(self.babinsa, **lokasi)
+        ditolak = self.lapor(self.petugas, **lokasi)
+        self.jalankan(self.posko, ditolak, 'action_tolak', 'Uji')
+        hasil = self.ids(self.posko, 'masalah', pilar='TNI')
+        self.assertIn(tentara.id, hasil)
+        self.assertNotIn(polisi.id, hasil)
+        self.assertNotIn(ditolak.id, self.ids(self.posko, 'masalah'))
+        self.assertNotIn(polisi.id, self.ids(self.posko, 'masalah', wilayah_id=self.tetangga.id))
+        lain = self.env.ref('jogja_guyub.kategori_kamtibmas').id
+        self.assertNotIn(polisi.id, self.ids(self.posko, 'masalah', kategori_id=lain))
+        with self.assertRaises(UserError):
+            self.sebagai(self.posko, 'guyub.dashboard').titik({'domain': [('id', '>', 0)]})
 
 
 @tagged('post_install', '-at_install', 'jogja_guyub')

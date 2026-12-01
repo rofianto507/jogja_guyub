@@ -4,8 +4,10 @@ Model abstrak tidak punya hak akses bawaan, sehingga setiap metode publik di sin
 memeriksa sendiri perannya. Angka dihitung dengan sudo agar sama bagi semua yang
 berhak, karena itu:
 - klien hanya memilih dari filter yang sudah ditentukan, tidak pernah mengirim domain;
-- yang dikembalikan hanya angka, kecuali daftar lewat tenggat yang dibaca dengan hak
-  pengguna itu sendiri;
+- yang dikembalikan hanya angka, kecuali daftar lewat tenggat dan titik peta yang dibaca
+  dengan hak pengguna itu sendiri;
+- kinerja per satuan hanya untuk Pimpinan dan Operator (satuannya dan bawahannya) serta
+  Posko dan Administrator (semua);
 - angka POLIRAN tidak dikirim sama sekali kepada yang tidak berhak.
 """
 from collections import Counter
@@ -34,6 +36,10 @@ LAPISAN_UMUM = [('masalah', 'Semua Permasalahan'), ('kamtibmas', 'Gangguan Kamti
                 ('capaian', 'Capaian Selesai (%)')]
 LAPISAN_POLIRAN = [('pencari', 'Pencari Kerja'), ('kebutuhan', 'Kebutuhan Tenaga Kerja')]
 BATAS_DAFTAR = 20
+BATAS_TITIK = 500
+# Satuan kewilayahan yang mencatat giat; satuan tingkat DIY tidak diperingkat
+PILAR_SATUAN = ('POLRI', 'TNI')
+TINGKAT_SATUAN = ('KABUPATEN', 'KECAMATAN')
 
 
 def hari_wib(waktu):
@@ -199,7 +205,9 @@ class Dashboard(models.AbstractModel):
             + [('state', '=', 'dibuka'), ('usaha_id.active', '=', True),
                '|', ('batas_waktu', '=', False), ('batas_waktu', '>=', hari_ini)])
         sisa = {b.id: max(0, b.jumlah - b._guyub_diterima()) for b in butuh}
-        return didata, peserta, terserap, butuh, sisa
+        lulus = warga.filtered(lambda p: any(
+            s.state == 'lulus' and dalam_periode(s.waktu_catat) for s in p.peserta_ids))
+        return didata, peserta, lulus, terserap, butuh, sisa
 
     def _guyub_tren(self, saring):
         """Dua belas bulan terakhir, mengikuti filter selain periode."""
@@ -238,7 +246,133 @@ class Dashboard(models.AbstractModel):
         baris.sort(key=lambda b: (-b['hari'], b['nomor']))
         return {'jumlah': len(baris), 'baris': baris[:BATAS_DAFTAR]}
 
+    # ── Kinerja satuan ──
+
+    def _guyub_cakupan_kinerja(self):
+        """Instansi yang kinerjanya boleh dilihat; None berarti tidak boleh sama sekali."""
+        user = self.env.user
+        Instansi = self.env['guyub.instansi'].sudo()
+        if self.env.su or user.has_group('jogja_guyub.group_posko') \
+                or user.has_group('jogja_guyub.group_admin'):
+            return Instansi.search([])
+        unit = user.sudo().guyub_instansi_id
+        if unit and (user.has_group('jogja_guyub.group_pimpinan')
+                     or user.has_group('jogja_guyub.group_operator')):
+            return Instansi.search([('id', 'child_of', unit.id)])
+        return None
+
+    @api.model
+    def _guyub_terlambat(self, masalah, hari_ini):
+        """Tugas instansi utama masih berjalan dan tenggatnya sudah lewat."""
+        return any(t.peran == 'utama' and t.state in ('ditugaskan', 'dikerjakan') and t.tenggat
+                   and t.tenggat < hari_ini for t in masalah.penugasan_ids)
+
+    def _guyub_kinerja_satuan(self, cakupan, saring, masalah, giat, hari_ini):
+        """Satu baris per satuan; angka satuan atas sudah memuat satuan bawahannya."""
+        semua = self.env['guyub.instansi'].sudo().with_context(active_test=False).search([])
+        pilar = (saring['pilar'],) if saring['pilar'] else PILAR_SATUAN
+        satuan = cakupan.filtered(lambda i: i.pilar in pilar and i.pilar in PILAR_SATUAN
+                                  and i.tingkat in TINGKAT_SATUAN)
+        kolaborasi = {g.id for g in giat if len(self._guyub_pilar_giat(g)) >= 2}
+
+        def silsilah(unit):
+            atasan = [int(i) for i in unit.parent_path.split('/') if i]
+            return satuan.browse(atasan).filtered(lambda i: i in satuan)
+
+        baris = []
+        for unit in satuan:
+            bawahan = set(semua.filtered(
+                lambda i: i.parent_path.startswith(unit.parent_path)).ids)
+            milik_giat = giat.filtered(lambda g: g.instansi_id.id in bawahan)
+            laporan = masalah.filtered(lambda m: m.instansi_id.id in bawahan)
+            capaian = self._guyub_capaian(laporan)
+            jalur = silsilah(unit)
+            baris.append({
+                'id': unit.id, 'nama': unit.name, 'pilar': unit.pilar,
+                'jenjang': len(jalur) - 1,
+                'urutan': [list(PILAR_SATUAN).index(unit.pilar)] + [a.name for a in jalur],
+                'giat': len(milik_giat),
+                'kolaborasi': len(kolaborasi & set(milik_giat.ids)),
+                'laporan': len(laporan), 'selesai': capaian['selesai'],
+                'persen_selesai': capaian['persen_selesai'],
+                'persen_tepat': capaian['persen_tepat'],
+                'lewat': sum(1 for m in laporan if self._guyub_terlambat(m, hari_ini)),
+            })
+        baris.sort(key=lambda b: (b['urutan'][0], b['urutan'][1:]))
+        for satu in baris:
+            del satu['urutan']
+        return baris
+
+    def _guyub_kinerja_penanggung_jawab(self, cakupan, masalah, hari_ini):
+        """Menurut instansi utama, untuk laporan yang dicatat atau ditangani dalam cakupan."""
+        ids = set(cakupan.ids)
+        ditangani = masalah.filtered(lambda m: m.instansi_utama_id and (
+            m.instansi_id.id in ids or m.instansi_utama_id.id in ids))
+        baris = []
+        for unit in ditangani.instansi_utama_id:
+            milik = ditangani.filtered(lambda m: m.instansi_utama_id == unit)
+            selesai = milik.filtered(lambda m: m.state == 'selesai')
+            tepat = selesai.filtered(self._guyub_tepat_tenggat)
+            baris.append({
+                'id': unit.id, 'nama': unit.name, 'ditugasi': len(milik),
+                'selesai': len(selesai), 'belum': len(milik) - len(selesai),
+                'persen_selesai': persen(len(selesai), len(milik)),
+                'persen_tepat': persen(len(tepat), len(selesai)),
+                'lewat': sum(1 for m in milik if self._guyub_terlambat(m, hari_ini)),
+            })
+        baris.sort(key=lambda b: (-b['lewat'], -b['ditugasi'], b['nama']))
+        return baris
+
+    def _guyub_kinerja(self, saring, masalah, giat):
+        cakupan = self._guyub_cakupan_kinerja()
+        if cakupan is None:
+            return False
+        hari_ini = self._guyub_hari_ini()
+        return {
+            'satuan': self._guyub_kinerja_satuan(cakupan, saring, masalah, giat, hari_ini),
+            'penanggung_jawab': self._guyub_kinerja_penanggung_jawab(cakupan, masalah, hari_ini),
+        }
+
+    # ── Titik peta ──
+
+    def _guyub_baca_titik(self, model, syarat, rincian):
+        """Dibaca dengan hak pengguna sendiri, tidak memakai sudo."""
+        Model = self.env[model]
+        if not Model.has_access('read'):
+            return {'jumlah': 0, 'baris': []}
+        syarat = syarat + [('latitude', '!=', 0), ('longitude', '!=', 0)]
+        baris = []
+        for rec in Model.search(syarat, order='id desc', limit=BATAS_TITIK):
+            # Judul dan uraian tidak dikirim; rinciannya dibuka lewat formulir
+            baris.append(dict(rincian(rec), id=rec.id, lintang=rec.latitude, bujur=rec.longitude,
+                              nomor=rec.name, desa=rec.desa_id.display_name))
+        return {'jumlah': Model.search_count(syarat), 'baris': baris}
+
     # ── Metode publik ──
+
+    @api.model
+    def titik(self, saring=None):
+        """Titik lokasi permasalahan dan giat untuk peta."""
+        self._guyub_cek_pengguna()
+        saring = self._guyub_filter(saring)
+        dasar = self._guyub_syarat_wilayah(saring)
+        if saring['pilar']:
+            dasar.append(('instansi_id.pilar', '=', saring['pilar']))
+        masalah = dasar + [('state', '!=', 'ditolak')]
+        if saring['kategori']:
+            masalah.append(('kategori_id', '=', saring['kategori'].id))
+        giat = list(dasar)
+        if saring['mulai']:
+            masalah.append(('create_date', '>=', awal_hari_utc(saring['mulai'])))
+            giat.append(('tanggal', '>=', saring['mulai']))
+        status = dict(STATUS)
+        jenis = dict(self.env['guyub.sambang']._fields['jenis']._description_selection(self.env))
+        return {
+            'masalah': self._guyub_baca_titik('guyub.masalah', masalah, lambda m: {
+                'keterangan': status[m.state], 'selesai': m.state == 'selesai'}),
+            'giat': self._guyub_baca_titik('guyub.sambang', giat, lambda g: {
+                'keterangan': '%s %s' % (jenis.get(g.jenis, ''), g.tanggal.strftime('%d/%m/%Y'))}),
+        }
 
     @api.model
     def pilihan(self):
@@ -279,7 +413,13 @@ class Dashboard(models.AbstractModel):
 
         giat = self._guyub_giat(saring)
         pilar_giat = [len(self._guyub_pilar_giat(g)) for g in giat]
+        capaian_total = self._guyub_capaian(masalah)
         angka = {
+            # Sama dengan lapisan peta Kamtibmas: hanya yang sudah diverifikasi
+            'kamtibmas': len(kamtibmas),
+            'kamtibmas_selesai': len(kamtibmas.filtered(lambda m: m.state == 'selesai')),
+            'terverifikasi': capaian_total['terverifikasi'],
+            'persen_terverifikasi': persen(capaian_total['terverifikasi'], len(tercatat)),
             'sambang': len(giat.filtered(lambda g: g.jenis == 'sambang')),
             'giat': len(giat),
             'kolaborasi': sum(1 for n in pilar_giat if n >= 2),
@@ -303,13 +443,13 @@ class Dashboard(models.AbstractModel):
         }
 
         if self._guyub_boleh_poliran():
-            didata, peserta, terserap, butuh, sisa = self._guyub_poliran(saring)
+            didata, peserta, lulus, terserap, butuh, sisa = self._guyub_poliran(saring)
             angka.update({
                 'pencari': len(didata),
                 'pencari_baru': len(didata.filtered(lambda p: p.state == 'baru')),
                 'pencari_terverifikasi': len(didata.filtered(
                     lambda p: p.state == 'terverifikasi')),
-                'peserta': len(peserta), 'terserap': len(terserap),
+                'peserta': len(peserta), 'lulus': len(lulus), 'terserap': len(terserap),
                 'kebutuhan': sum(sisa.values()),
             })
             peta['pencari'] = per_wilayah((p.desa_id, 1) for p in didata)
@@ -326,7 +466,8 @@ class Dashboard(models.AbstractModel):
             'tingkat_anak': tingkat_anak,
             'anak': [{'id': a.id, 'nama': a.name} for a in anak],
             'angka': angka,
-            'capaian_total': self._guyub_capaian(masalah),
+            'capaian_total': capaian_total,
+            'kinerja': self._guyub_kinerja(saring, tercatat, giat),
             'capaian': capaian,
             'peta': peta,
             'per_kategori': [{'nama': nama_kategori[i], 'jumlah': n}

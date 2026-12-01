@@ -58,7 +58,7 @@
                 <button type="button" class="btn btn-secondary" t-on-click="muat">Coba Lagi</button>
             </div>
 
-            <section t-attf-class="guyub-kartu guyub-kartu-{{ state.pilihan and state.pilihan.boleh_poliran ? 10 : 6 }}"
+            <section t-attf-class="guyub-kartu guyub-kartu-{{ state.pilihan and state.pilihan.boleh_poliran ? 12 : 8 }}"
                      t-att-class="{ 'guyub-redup': state.memuat }">
                 <t t-if="state.data">
                     <article t-foreach="kartu" t-as="satu" t-key="satu.kode">
@@ -74,6 +74,18 @@
                     <button type="button" t-foreach="state.pilihan.lapisan" t-as="l" t-key="l[0]"
                             t-att-class="{ 'guyub-aktif': l[0] === state.lapisan }"
                             t-on-click="() => this.pilihLapisan(l[0])" t-esc="l[1]"/>
+                    <span class="guyub-saklar">
+                        <button type="button" t-att-class="{ 'guyub-aktif': state.titik.masalah }"
+                                t-att-aria-pressed="state.titik.masalah ? 'true' : 'false'"
+                                t-on-click="() => this.ubahTitik('masalah')">
+                            <i class="fa fa-map-marker" aria-hidden="true"/> Titik Permasalahan
+                        </button>
+                        <button type="button" t-att-class="{ 'guyub-aktif': state.titik.giat }"
+                                t-att-aria-pressed="state.titik.giat ? 'true' : 'false'"
+                                t-on-click="() => this.ubahTitik('giat')">
+                            <i class="fa fa-map-marker" aria-hidden="true"/> Titik Giat
+                        </button>
+                    </span>
                 </div>
                 <div class="guyub-bingkai">
                     <div class="guyub-peta" t-ref="peta"/>
@@ -82,6 +94,10 @@
                 <ul class="guyub-legenda">
                     <li t-foreach="legenda" t-as="butir" t-key="butir_index">
                         <i t-attf-style="background:{{ butir.warna }}"/>
+                        <span t-esc="butir.teks"/>
+                    </li>
+                    <li t-foreach="legendaTitik" t-as="butir" t-key="'titik' + butir_index">
+                        <i class="guyub-bulat" t-attf-style="background:{{ butir.warna }}"/>
                         <span t-esc="butir.teks"/>
                     </li>
                 </ul>
@@ -165,6 +181,73 @@
                                     <td class="guyub-kanan" t-esc="w.selesai"/>
                                     <td class="guyub-kanan" t-esc="persen(w.persen_selesai)"/>
                                     <td class="guyub-kanan" t-esc="persen(w.persen_tepat)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="guyub-panel guyub-lebar"
+                         t-if="state.data and state.data.kinerja and state.data.kinerja.satuan.length">
+                    <h3>Kinerja Satuan Wilayah</h3>
+                    <div class="guyub-gulir guyub-gulir-tinggi">
+                        <table class="guyub-tabel">
+                            <thead>
+                                <tr>
+                                    <th>Satuan</th>
+                                    <th class="guyub-kanan">Giat</th>
+                                    <th class="guyub-kanan">Giat Kolaborasi</th>
+                                    <th class="guyub-kanan">Laporan Dicatat</th>
+                                    <th class="guyub-kanan">Selesai</th>
+                                    <th class="guyub-kanan">% Selesai</th>
+                                    <th class="guyub-kanan">% Tepat Tenggat</th>
+                                    <th class="guyub-kanan">Lewat Tenggat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.kinerja.satuan" t-as="s" t-key="s.id">
+                                    <td t-attf-class="guyub-jenjang-{{ s.jenjang }}">
+                                        <strong t-if="!s.jenjang" t-esc="s.nama"/>
+                                        <span t-else="" t-esc="s.nama"/>
+                                    </td>
+                                    <td class="guyub-kanan" t-esc="s.giat"/>
+                                    <td class="guyub-kanan" t-esc="s.kolaborasi"/>
+                                    <td class="guyub-kanan" t-esc="s.laporan"/>
+                                    <td class="guyub-kanan" t-esc="s.selesai"/>
+                                    <td class="guyub-kanan" t-esc="persen(s.persen_selesai)"/>
+                                    <td class="guyub-kanan" t-esc="persen(s.persen_tepat)"/>
+                                    <td t-attf-class="guyub-kanan {{ s.lewat ? 'guyub-telat' : '' }}" t-esc="s.lewat"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="guyub-panel guyub-lebar"
+                         t-if="state.data and state.data.kinerja and state.data.kinerja.penanggung_jawab.length">
+                    <h3>Kinerja Instansi Penanggung Jawab</h3>
+                    <div class="guyub-gulir guyub-gulir-tinggi">
+                        <table class="guyub-tabel">
+                            <thead>
+                                <tr>
+                                    <th>Instansi Utama</th>
+                                    <th class="guyub-kanan">Ditugasi</th>
+                                    <th class="guyub-kanan">Selesai</th>
+                                    <th class="guyub-kanan">Belum Selesai</th>
+                                    <th class="guyub-kanan">% Selesai</th>
+                                    <th class="guyub-kanan">% Tepat Tenggat</th>
+                                    <th class="guyub-kanan">Lewat Tenggat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.kinerja.penanggung_jawab" t-as="s" t-key="s.id">
+                                    <td><strong t-esc="s.nama"/></td>
+                                    <td class="guyub-kanan" t-esc="s.ditugasi"/>
+                                    <td class="guyub-kanan" t-esc="s.selesai"/>
+                                    <td class="guyub-kanan" t-esc="s.belum"/>
+                                    <td class="guyub-kanan" t-esc="persen(s.persen_selesai)"/>
+                                    <td class="guyub-kanan" t-esc="persen(s.persen_tepat)"/>
+                                    <td t-attf-class="guyub-kanan {{ s.lewat ? 'guyub-telat' : '' }}" t-esc="s.lewat"/>
                                 </tr>
                             </tbody>
                         </table>
