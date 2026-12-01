@@ -7,6 +7,7 @@
             <list>
                 <field name="name"/>
                 <field name="tanggal"/>
+                <field name="jenis"/>
                 <field name="desa_id"/>
                 <field name="petugas_id" widget="many2one_avatar_user"/>
                 <field name="instansi_id"/>
@@ -32,6 +33,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="jenis"/>
                             <field name="tanggal" readonly="not guyub_bisa_ubah"/>
                             <field name="desa_id" readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
                             <field name="klasifikasi" readonly="not guyub_bisa_klasifikasi"/>
@@ -39,7 +41,7 @@
                         <group>
                             <field name="petugas_id" readonly="not guyub_admin" options="{'no_create': True}"/>
                             <field name="instansi_id" readonly="not guyub_admin" options="{'no_create': True}"/>
-                            <field name="jumlah_pencari_kerja"/>
+                            <field name="jumlah_pencari_kerja" invisible="jenis == 'komsos'"/>
                         </group>
                     </group>
                     <group string="Peserta">
@@ -49,7 +51,7 @@
                                readonly="not guyub_bisa_ubah" options="{'no_create': True}"
                                domain="[('share', '=', False), ('guyub_instansi_id', '!=', False)]"/>
                     </group>
-                    <group string="Hasil Sambang">
+                    <group string="Hasil Giat">
                         <field name="uraian" readonly="not guyub_bisa_ubah"/>
                         <field name="aspirasi" readonly="not guyub_bisa_ubah"/>
                     </group>
@@ -59,7 +61,7 @@
                         <field name="longitude" readonly="not guyub_bisa_ubah"/>
                     </group>
                     <notebook>
-                        <page string="Pencari Kerja" name="pencari_kerja"
+                        <page string="Pencari Kerja" name="pencari_kerja" invisible="jenis == 'komsos'"
                               groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
                             <field name="pencari_kerja_ids" readonly="not guyub_bisa_ubah">
                                 <list delete="false">
@@ -96,7 +98,7 @@
                                 </form>
                             </field>
                         </page>
-                        <page string="Usaha" name="usaha">
+                        <page string="Usaha" name="usaha" invisible="jenis == 'komsos'">
                             <field name="usaha_ids" readonly="not guyub_bisa_ubah">
                                 <list delete="false">
                                     <field name="name"/>
@@ -153,13 +155,17 @@
                 <field name="uraian"/>
                 <field name="petugas_id"/>
                 <field name="instansi_id" operator="child_of"/>
-                <filter name="milik_saya" string="Sambang Saya" domain="[('petugas_id', '=', uid)]"/>
+                <filter name="milik_saya" string="Giat Saya" domain="[('petugas_id', '=', uid)]"/>
+                <filter name="jenis_sambang" string="Sambang" domain="[('jenis', '=', 'sambang')]"/>
+                <filter name="jenis_komsos" string="Komsos" domain="[('jenis', '=', 'komsos')]"/>
+                <separator/>
                 <filter name="rahasia" string="Rahasia" domain="[('klasifikasi', '=', 'rahasia')]"/>
                 <separator/>
                 <filter name="tanggal" string="Tanggal" date="tanggal"/>
                 <separator/>
                 <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
                 <group>
+                    <filter name="per_jenis" string="Jenis Kegiatan" context="{'group_by': 'jenis'}"/>
                     <filter name="per_desa" string="Kalurahan/Kelurahan" context="{'group_by': 'desa_id'}"/>
                     <filter name="per_instansi" string="Instansi" context="{'group_by': 'instansi_id'}"/>
                     <filter name="per_petugas" string="Petugas" context="{'group_by': 'petugas_id'}"/>
@@ -169,7 +175,7 @@
     </record>
 
     <record id="action_guyub_sambang" model="ir.actions.act_window">
-        <field name="name">Sambang</field>
+        <field name="name">Giat Lapangan</field>
         <field name="res_model">guyub.sambang</field>
         <field name="view_mode">list,form</field>
     </record>

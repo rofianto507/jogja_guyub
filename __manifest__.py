@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -10,6 +10,7 @@ Prototipe platform kolaborasi tiga pilar (Polri, TNI, Pemerintah Daerah).
 Tahap A: wilayah D.I. Yogyakarta, instansi tiga pilar, peran pengguna, dan akun demo.
 Tahap B1: data dan hak akses sambang, pencari kerja, usaha, dan kebutuhan tenaga kerja.
 Tahap B2: tampilan, verifikasi pencari kerja, penanda data serupa, dan data demo pendataan.
+Tahap B3: giat lapangan Polri (Sambang) dan Babinsa (Komsos) dengan pelaporan bertingkat.
 """,
     'category': 'Tools',
     'author': 'Cv Sel Studio',
@@ -34,6 +35,7 @@ Tahap B2: tampilan, verifikasi pencari kerja, penanda data serupa, dan data demo
         'demo/00_instansi.xml',
         'demo/01_users.xml',
         'demo/02_pendataan.xml',
+        'demo/03_giat_tni.xml',
     ],
     'installable': True,
     'application': True,

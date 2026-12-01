@@ -82,7 +82,7 @@ class Pendataan(models.AbstractModel):
             return
         for sambang in self.sudo().mapped('sambang_id'):
             if sambang.petugas_id.id != self.env.uid:
-                raise AccessError('Data hanya bisa ditautkan ke sambang buatan Anda sendiri.')
+                raise AccessError('Data hanya bisa ditautkan ke giat buatan Anda sendiri.')
 
 
 class Koordinat(models.AbstractModel):

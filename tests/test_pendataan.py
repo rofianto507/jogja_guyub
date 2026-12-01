@@ -43,6 +43,9 @@ class KasusPendataan(TransactionCase):
         cls.petugas_tni = user('petugas.tni', ['group_petugas'], cls.tni)
         cls.operator_tni = user('operator.tni', ['group_operator'], cls.tni)
         cls.pimpinan_tni = user('pimpinan.tni', ['group_pimpinan'], cls.tni)
+        cls.pemda = instansi('Uji P Pemkab', 'PEMDA', 'KABUPATEN')
+        cls.petugas_pemda = user('petugas.pemda', ['group_petugas'], cls.pemda)
+        cls.operator_pemda = user('operator.pemda', ['group_operator'], cls.pemda)
 
         cls.desa = env['guyub.desa'].search([], limit=1)
 
@@ -79,7 +82,7 @@ class TestSambang(KasusPendataan):
         sambang = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(name='Palsu'))
         self.assertEqual(sambang.petugas_id, self.petugas)
         self.assertEqual(sambang.instansi_id, self.polsek)
-        self.assertTrue(sambang.name.startswith('SBG/'))
+        self.assertTrue(sambang.name.startswith('GIAT/'))
         for palsu in ({'petugas_id': self.petugas2.id}, {'instansi_id': self.polres.id}):
             with self.assertRaises(AccessError):
                 self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(**palsu))
@@ -93,18 +96,20 @@ class TestSambang(KasusPendataan):
         with self.assertRaises(AccessError):
             self.ubah(self.petugas, sambang, {'name': 'SBG/PALSU'})
 
-    def test_hanya_polri_yang_membuat(self):
-        for user in (self.petugas, self.operator):
-            self.baru(user, 'guyub.sambang', self.nilai_sambang())
+    def test_hanya_polri_dan_tni_yang_membuat(self):
+        for user, jenis in ((self.petugas, 'sambang'), (self.operator, 'sambang'),
+                            (self.petugas_tni, 'komsos'), (self.operator_tni, 'komsos')):
+            giat = self.baru(user, 'guyub.sambang', self.nilai_sambang())
+            self.assertEqual(giat.jenis, jenis, user.login)
         for user in (self.pimpinan, self.posko, self.poliran):
             with self.assertRaises(AccessError, msg=user.login):
                 self.baru(user, 'guyub.sambang', self.nilai_sambang())
-        # Validasi instansi Polri berjalan lebih dulu daripada record rule
-        for user in (self.petugas_tni, self.operator_tni):
+        # Validasi instansi pencatat berjalan lebih dulu daripada record rule
+        for user in (self.petugas_pemda, self.operator_pemda):
             with self.assertRaises(ValidationError, msg=user.login), self.cr.savepoint():
                 self.baru(user, 'guyub.sambang', self.nilai_sambang())
         with self.assertRaises(ValidationError):
-            self.baru(self.admin, 'guyub.sambang', self.nilai_sambang(instansi_id=self.tni.id))
+            self.baru(self.admin, 'guyub.sambang', self.nilai_sambang(instansi_id=self.pemda.id))
 
     def test_matriks_keterlihatan(self):
         peserta = {'peserta_user_ids': [Command.link(self.petugas_tni.id)],
@@ -112,11 +117,14 @@ class TestSambang(KasusPendataan):
         biasa = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(**peserta))
         rahasia = self.baru(self.petugas, 'guyub.sambang',
                             self.nilai_sambang(klasifikasi='rahasia', **peserta))
-        lihat_keduanya = (self.petugas, self.operator, self.pimpinan, self.posko, self.admin,
-                          self.operator_tni, self.pimpinan_tni)
-        for user in lihat_keduanya:
+        # Jalur komando pembuat, Posko, dan Administrator melihat keduanya
+        for user in (self.petugas, self.operator, self.pimpinan, self.posko, self.admin):
             self.assertTrue(self.terlihat(user, biasa), user.login)
             self.assertTrue(self.terlihat(user, rahasia), user.login)
+        # Instansi peserta hanya melihat yang Biasa
+        for user in (self.operator_tni, self.pimpinan_tni):
+            self.assertTrue(self.terlihat(user, biasa), user.login)
+            self.assertFalse(self.terlihat(user, rahasia), user.login)
         for user in (self.petugas2, self.operator_lain):
             self.assertFalse(self.terlihat(user, biasa), user.login)
             self.assertFalse(self.terlihat(user, rahasia), user.login)
@@ -164,6 +172,7 @@ class TestSambang(KasusPendataan):
         self.assertTrue(self.terlihat(self.petugas_tni, foto))
         self.assertFalse(self.terlihat(self.petugas_tni, foto_rahasia))
         self.assertTrue(self.terlihat(self.operator, foto_rahasia))
+        self.assertFalse(self.terlihat(self.operator_tni, foto_rahasia))
         for user in (self.petugas2, self.operator_lain):
             self.assertFalse(self.terlihat(user, foto), user.login)
         for user in (self.petugas2, self.petugas_tni, self.operator, self.posko):

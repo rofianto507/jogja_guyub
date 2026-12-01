@@ -136,7 +136,7 @@ class TestForm(KasusPendataan):
                 usaha.desa_id = self.desa
         sambang = form.record.sudo()
         self.assertEqual((sambang.petugas_id, sambang.instansi_id), (self.petugas, self.polsek))
-        self.assertTrue(sambang.name.startswith('SBG/'))
+        self.assertTrue(sambang.name.startswith('GIAT/'))
         for baris in (sambang.pencari_kerja_ids, sambang.usaha_ids):
             self.assertEqual(len(baris), 1)
             self.assertEqual((baris.petugas_id, baris.instansi_id), (self.petugas, self.polsek))

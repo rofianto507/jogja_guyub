@@ -4,7 +4,7 @@
               web_icon="jogja_guyub,static/description/icon.png"
               groups="jogja_guyub.group_user"/>
 
-    <menuitem id="menu_guyub_sambang" name="Sambang" parent="menu_guyub_root"
+    <menuitem id="menu_guyub_sambang" name="Giat Lapangan" parent="menu_guyub_root"
               action="action_guyub_sambang" sequence="10"/>
 
     <!-- Akun di luar Polri disaring lagi lewat models/menu.py -->

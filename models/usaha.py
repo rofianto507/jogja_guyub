@@ -20,7 +20,7 @@ class Usaha(models.Model):
     alamat = fields.Char('Alamat')
     narahubung = fields.Char('Narahubung')
     kontak = fields.Char('Kontak')
-    sambang_id = fields.Many2one('guyub.sambang', string='Sambang', index=True, ondelete='restrict',
+    sambang_id = fields.Many2one('guyub.sambang', string='Giat', index=True, ondelete='restrict',
                                  copy=False)
     kebutuhan_ids = fields.One2many('guyub.kebutuhan.kerja', 'usaha_id',
                                     string='Kebutuhan Tenaga Kerja')

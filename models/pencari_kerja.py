@@ -43,7 +43,7 @@ class PencariKerja(models.Model):
         help='Warga setuju datanya didata dan diteruskan ke pemberi kerja saat penyaluran.')
     tanggal_persetujuan = fields.Datetime('Persetujuan Dicatat', readonly=True, copy=False,
                                           default=fields.Datetime.now)
-    sambang_id = fields.Many2one('guyub.sambang', string='Sambang', index=True, ondelete='restrict',
+    sambang_id = fields.Many2one('guyub.sambang', string='Giat', index=True, ondelete='restrict',
                                  copy=False)
     state = fields.Selection([('baru', 'Baru'), ('terverifikasi', 'Diverifikasi')], string='Status',
                              required=True, default='baru', readonly=True, copy=False, index=True)

@@ -16,6 +16,9 @@
     guyub.operator.pemkab         Operator (Pemkab Sleman)
     guyub.pamong.caturtunggal     Petugas Lapangan (Kalurahan Caturtunggal)
     guyub.operator.disnaker       Operator (Disnakertrans DIY)
+    guyub.operator.koramil        Operator (Koramil Depok)
+    guyub.operator.korem          Operator (Korem 072)
+    guyub.pimpinan.korem          Pimpinan (Korem 072)
 -->
 <odoo>
     <data noupdate="1">
@@ -100,6 +103,29 @@
             <field name="password">Guyub@Demo2026</field>
             <field name="guyub_instansi_id" ref="demo_opd_tenaga_kerja"/>
             <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+
+        <!-- Jenjang pelaporan TNI -->
+        <record id="demo_user_operator_koramil" model="res.users">
+            <field name="name">Operator Koramil Depok</field>
+            <field name="login">guyub.operator.koramil</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_koramil_depok"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+        <record id="demo_user_operator_korem" model="res.users">
+            <field name="name">Operator Korem 072</field>
+            <field name="login">guyub.operator.korem</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_korem_072"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+        <record id="demo_user_pimpinan_korem" model="res.users">
+            <field name="name">Pimpinan Korem 072</field>
+            <field name="login">guyub.pimpinan.korem</field>
+            <field name="password">Guyub@Demo2026</field>
+            <field name="guyub_instansi_id" ref="demo_korem_072"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_pimpinan')])]"/>
         </record>
     </data>
 </odoo>
