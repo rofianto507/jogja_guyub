@@ -72,8 +72,45 @@ export function opsiKategori(baris) {
     return batang(baris.map((b) => b.nama), baris.map((b) => b.jumlah), TOSKA);
 }
 
+// Warna mengikuti kode status, jadi tetap sama walaupun sebagian status sedang kosong
+const WARNA_STATUS = {
+    baru: "#9fb3c8",
+    terverifikasi: "#5bbcb2",
+    didisposisi: "#2f7fa8",
+    ditangani: "#e3a52f",
+    evaluasi: "#8567b0",
+    selesai: "#23855a",
+};
+
 export function opsiStatus(baris) {
-    return batang(baris.map((b) => b.nama), baris.map((b) => b.jumlah), BIRU);
+    const isi = baris.filter((b) => b.jumlah);
+    const total = isi.reduce((jumlah, b) => jumlah + b.jumlah, 0);
+    const jumlahPer = new Map(isi.map((b) => [b.nama, b.jumlah]));
+    return {
+        animationDuration: 300,
+        textStyle: { fontFamily: "inherit", color: TEKS },
+        tooltip: { trigger: "item", renderMode: "richText", confine: true, formatter: "{b}: {c} ({d}%)" },
+        // Total di lubang donat
+        title: {
+            text: String(total), subtext: "Permasalahan", left: "29%", top: "center",
+            textAlign: "center", itemGap: 2,
+            textStyle: { fontSize: 24, fontWeight: 700, color: BIRU },
+            subtextStyle: { fontSize: 11, color: TEKS },
+        },
+        legend: {
+            orient: "vertical", left: "60%", top: "center", icon: "circle",
+            itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { color: TEKS },
+            formatter: (nama) => nama + "  " + jumlahPer.get(nama),
+        },
+        series: [{
+            name: "Permasalahan", type: "pie", radius: ["54%", "82%"], center: ["30%", "50%"],
+            avoidLabelOverlap: false, label: { show: false }, labelLine: { show: false },
+            itemStyle: { borderColor: "#fff", borderWidth: 2 },
+            data: isi.map((b) => ({
+                name: b.nama, value: b.jumlah, itemStyle: { color: WARNA_STATUS[b.kunci] },
+            })),
+        }],
+    };
 }
 
 // Tiap grafik mendaftar di sini; komponen utama tidak perlu mengenali jenisnya
