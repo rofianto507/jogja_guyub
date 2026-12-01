@@ -13,3 +13,6 @@ from . import masalah_alur
 from . import masalah_tampilan
 from . import masalah_aksi
 from . import demo_cerita
+from . import poliran_dasar
+from . import pelatihan
+from . import penyaluran

@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pelatihan dan penyaluran. Peserta dan penyaluran memuat data pribadi: petugas dan
+    operator hanya melihat warga yang ia data. Perubahannya hanya lewat metode alur.
+-->
+<odoo>
+
+    <!-- ─── lembaga_pelatihan ─── -->
+    <record id="rule_lembaga_pelatihan_petugas_lihat" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_lembaga_pelatihan_operator_lihat" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: operator lihat</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_lembaga_pelatihan_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_lembaga_pelatihan_posko_lihat" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: posko lihat</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_lembaga_pelatihan_poliran_kelola" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: poliran kelola</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_poliran'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_lembaga_pelatihan_admin_kelola" model="ir.rule">
+        <field name="name">guyub lembaga pelatihan: admin kelola</field>
+        <field name="model_id" ref="model_guyub_lembaga_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── kelas_pelatihan ─── -->
+    <record id="rule_kelas_pelatihan_petugas_lihat" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_kelas_pelatihan_operator_lihat" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: operator lihat</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_kelas_pelatihan_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_kelas_pelatihan_posko_lihat" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: posko lihat</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_kelas_pelatihan_poliran_kelola" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: poliran kelola</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_poliran'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_kelas_pelatihan_admin_kelola" model="ir.rule">
+        <field name="name">guyub kelas pelatihan: admin kelola</field>
+        <field name="model_id" ref="model_guyub_kelas_pelatihan"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── peserta ─── -->
+    <record id="rule_peserta_petugas_lihat" model="ir.rule">
+        <field name="name">guyub peserta: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_peserta"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('pencari_id.petugas_id', '=', user.id)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_peserta_operator_lihat" model="ir.rule">
+        <field name="name">guyub peserta: operator lihat</field>
+        <field name="model_id" ref="model_guyub_peserta"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('pencari_id.petugas_id', '=', user.id)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_peserta_poliran_lihat" model="ir.rule">
+        <field name="name">guyub peserta: poliran lihat</field>
+        <field name="model_id" ref="model_guyub_peserta"/>
+        <field name="groups" eval="[(4, ref('group_poliran'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_peserta_admin_lihat" model="ir.rule">
+        <field name="name">guyub peserta: admin lihat</field>
+        <field name="model_id" ref="model_guyub_peserta"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── penyaluran ─── -->
+    <record id="rule_penyaluran_petugas_lihat" model="ir.rule">
+        <field name="name">guyub penyaluran: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_penyaluran"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('pencari_id.petugas_id', '=', user.id)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penyaluran_operator_lihat" model="ir.rule">
+        <field name="name">guyub penyaluran: operator lihat</field>
+        <field name="model_id" ref="model_guyub_penyaluran"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('pencari_id.petugas_id', '=', user.id)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penyaluran_poliran_lihat" model="ir.rule">
+        <field name="name">guyub penyaluran: poliran lihat</field>
+        <field name="model_id" ref="model_guyub_penyaluran"/>
+        <field name="groups" eval="[(4, ref('group_poliran'))]"/>
+        <field name="domain_force">[(1, '=', 1)] if user.guyub_instansi_id.pilar == 'POLRI' else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penyaluran_admin_lihat" model="ir.rule">
+        <field name="name">guyub penyaluran: admin lihat</field>
+        <field name="model_id" ref="model_guyub_penyaluran"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>
