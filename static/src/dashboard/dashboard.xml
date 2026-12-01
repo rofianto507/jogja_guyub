@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="jogja_guyub.Dashboard">
+        <div class="o_action guyub-dashboard">
+            <header class="guyub-kepala">
+                <div>
+                    <h1>Dashboard</h1>
+                    <nav class="guyub-jejak">
+                        <t t-foreach="state.jejak" t-as="tahap" t-key="tahap_index">
+                            <span t-if="tahap_index" class="guyub-pemisah">/</span>
+                            <button type="button" t-att-disabled="tahap_last"
+                                    t-on-click="() => this.kembaliKe(tahap_index)"
+                                    t-esc="tahap.nama"/>
+                        </t>
+                    </nav>
+                </div>
+                <div class="guyub-filter" t-if="state.pilihan">
+                    <label>
+                        <span>Periode</span>
+                        <select t-on-change="(ev) => this.ubahFilter('periode', ev)">
+                            <option t-foreach="state.pilihan.periode" t-as="p" t-key="p[0]"
+                                    t-att-value="p[0]" t-att-selected="p[0] === state.periode"
+                                    t-esc="p[1]"/>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Wilayah</span>
+                        <select t-on-change="pilihWilayah"
+                                t-att-disabled="!state.data || tempat.tingkat === 'desa'">
+                            <option value="">Pilih wilayah di bawahnya</option>
+                            <t t-if="state.data">
+                                <option t-foreach="state.data.anak" t-as="a" t-key="a.id"
+                                        t-att-value="a.id" t-esc="a.nama"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Pilar</span>
+                        <select t-on-change="(ev) => this.ubahFilter('pilar', ev)">
+                            <option value="">Semua Pilar</option>
+                            <option t-foreach="state.pilihan.pilar" t-as="p" t-key="p[0]"
+                                    t-att-value="p[0]" t-att-selected="p[0] === state.pilar"
+                                    t-esc="p[1]"/>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Kategori Masalah</span>
+                        <select t-on-change="(ev) => this.ubahFilter('kategori', ev)">
+                            <option value="0">Semua Kategori</option>
+                            <option t-foreach="state.pilihan.kategori" t-as="k" t-key="k[0]"
+                                    t-att-value="k[0]" t-att-selected="k[0] === state.kategori"
+                                    t-esc="k[1]"/>
+                        </select>
+                    </label>
+                </div>
+            </header>
+
+            <div t-if="state.gagal" class="guyub-gagal">
+                <span>Data dashboard gagal dimuat.</span>
+                <button type="button" class="btn btn-secondary" t-on-click="muat">Coba Lagi</button>
+            </div>
+
+            <section class="guyub-kartu" t-att-class="{ 'guyub-redup': state.memuat }">
+                <t t-if="state.data">
+                    <article t-foreach="kartu" t-as="satu" t-key="satu.kode">
+                        <h2 t-esc="satu.judul"/>
+                        <p class="guyub-angka" t-esc="satu.nilai"/>
+                        <p class="guyub-rinci" t-esc="satu.rinci"/>
+                    </article>
+                </t>
+            </section>
+
+            <section class="guyub-panel">
+                <div class="guyub-lapisan" t-if="state.pilihan">
+                    <button type="button" t-foreach="state.pilihan.lapisan" t-as="l" t-key="l[0]"
+                            t-att-class="{ 'guyub-aktif': l[0] === state.lapisan }"
+                            t-on-click="() => this.pilihLapisan(l[0])" t-esc="l[1]"/>
+                </div>
+                <div class="guyub-bingkai">
+                    <div class="guyub-peta" t-ref="peta"/>
+                    <div t-if="state.memuat" class="guyub-memuat">Memuat...</div>
+                </div>
+                <ul class="guyub-legenda">
+                    <li t-foreach="legenda" t-as="butir" t-key="butir_index">
+                        <i t-attf-style="background:{{ butir.warna }}"/>
+                        <span t-esc="butir.teks"/>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </t>
+</templates>

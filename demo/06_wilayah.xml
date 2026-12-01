@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO: giat, permasalahan, dan POLIRAN di luar Sleman. Seluruhnya REKAAN.
+
+    Akun di bawah SENGAJA tanpa kata sandi: hanya dipakai membuat cerita lewat metode
+    alur dan tidak bisa dipakai masuk. noupdate="0" pada function wajib ada, karena Odoo
+    memaksa noupdate pada berkas demo.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="demo_user_bhabin_sewon" model="res.users">
+            <field name="name">Bhabinkamtibmas Sewon</field>
+            <field name="login">guyub.bhabin.sewon</field>
+            <field name="guyub_instansi_id" ref="demo_polsek_sewon"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_babinsa_sewon" model="res.users">
+            <field name="name">Babinsa Sewon</field>
+            <field name="login">guyub.babinsa.sewon</field>
+            <field name="guyub_instansi_id" ref="demo_koramil_sewon"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_bhabin_gondokusuman" model="res.users">
+            <field name="name">Bhabinkamtibmas Gondokusuman</field>
+            <field name="login">guyub.bhabin.gondokusuman</field>
+            <field name="guyub_instansi_id" ref="demo_polsek_gondokusuman"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_bhabin_kulonprogo" model="res.users">
+            <field name="name">Petugas Polres Kulon Progo</field>
+            <field name="login">guyub.petugas.kulonprogo</field>
+            <field name="guyub_instansi_id" ref="demo_polres_kulon_progo"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_bhabin_gunungkidul" model="res.users">
+            <field name="name">Petugas Polres Gunungkidul</field>
+            <field name="login">guyub.petugas.gunungkidul</field>
+            <field name="guyub_instansi_id" ref="demo_polres_gunungkidul"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_petugas')])]"/>
+        </record>
+        <record id="demo_user_operator_pemda" model="res.users">
+            <field name="name">Operator Pemda DIY</field>
+            <field name="login">guyub.operator.pemda</field>
+            <field name="guyub_instansi_id" ref="demo_pemda_diy"/>
+            <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('jogja_guyub.group_operator')])]"/>
+        </record>
+    </data>
+    <data noupdate="0">
+        <function model="guyub.masalah" name="_guyub_muat_demo_wilayah"/>
+    </data>
+</odoo>

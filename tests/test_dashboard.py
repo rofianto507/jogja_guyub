@@ -339,3 +339,24 @@ class TestIndikator(KasusDashboard):
         self.assertEqual([len(hasil['tren'][k]) for k in ('bulan', 'giat', 'masalah')],
                          [12, 12, 12])
         self.assertGreaterEqual(hasil['tren']['masalah'][-1], 1)
+
+
+@tagged('post_install', '-at_install', 'jogja_guyub')
+class TestLayarDashboard(KasusDashboard):
+
+    def test_menu_pertama_untuk_semua_peran(self):
+        menu = self.env.ref('jogja_guyub.menu_guyub_dashboard')
+        akar = self.env.ref('jogja_guyub.menu_guyub_root')
+        self.assertEqual(akar.child_id.sorted('sequence')[0], menu)
+        self.assertEqual(menu.action.tag, 'guyub_dashboard')
+        for user in (self.petugas, self.operator, self.pimpinan, self.posko, self.poliran,
+                     self.admin, self.babinsa, self.operator_dinas, self.pimpinan_dinas):
+            self.env.invalidate_all()
+            data = self.env['ir.ui.menu'].with_user(user).load_menus(False)
+            self.assertIn(menu.id, data, user.login)
+
+    def test_lapisan_peta_punya_data(self):
+        for user in (self.pimpinan, self.pimpinan_dinas):
+            Model = self.sebagai(user, 'guyub.dashboard')
+            kode = [k for k, _label in Model.pilihan()['lapisan']]
+            self.assertTrue(set(kode) <= set(Model.ambil({})['peta']), user.login)

@@ -1,0 +1,236 @@
+/* Seluruh gaya dibatasi pada .guyub-dashboard agar tidak memengaruhi modul lain */
+.guyub-dashboard {
+    --guyub-biru: #12355b;
+    --guyub-toska: #1f8a8a;
+    height: 100%;
+    overflow: auto;
+    padding: 16px 20px 24px;
+    background: #f3f6f8;
+    color: #1f2933;
+}
+
+/* Wadah aksi Odoo memakai flex vertikal; tanpa ini bagian-bagiannya menyusut dan saling menutupi */
+.guyub-dashboard > * {
+    flex: 0 0 auto;
+}
+
+.guyub-dashboard .guyub-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.guyub-dashboard h1 {
+    margin: 0 0 2px;
+    font-size: 22px;
+    color: var(--guyub-biru);
+}
+
+.guyub-dashboard .guyub-jejak {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.guyub-dashboard .guyub-jejak button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--guyub-toska);
+    font-weight: 600;
+}
+
+.guyub-dashboard .guyub-jejak button:disabled {
+    color: #52606d;
+}
+
+.guyub-dashboard .guyub-pemisah {
+    color: #9aa5b1;
+}
+
+.guyub-dashboard .guyub-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.guyub-dashboard .guyub-filter label {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: 11px;
+    color: #52606d;
+}
+
+.guyub-dashboard .guyub-filter select {
+    min-width: 170px;
+    padding: 6px 8px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+}
+
+.guyub-dashboard .guyub-gagal {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #8a1c13;
+}
+
+.guyub-dashboard .guyub-kartu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    gap: 10px;
+    min-height: 96px;
+    margin-bottom: 14px;
+    transition: opacity 0.15s;
+}
+
+.guyub-dashboard .guyub-redup {
+    opacity: 0.55;
+}
+
+.guyub-dashboard .guyub-kartu article {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 11px;
+    border-top: 3px solid var(--guyub-toska);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(18, 53, 91, 0.12);
+}
+
+.guyub-dashboard .guyub-kartu h2 {
+    min-height: 48px;
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #52606d;
+}
+
+.guyub-dashboard .guyub-angka {
+    margin: 2px 0;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--guyub-biru);
+}
+
+.guyub-dashboard .guyub-rinci {
+    margin: 0;
+    font-size: 11.5px;
+    color: #7b8794;
+}
+
+.guyub-dashboard .guyub-panel {
+    padding: 12px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(18, 53, 91, 0.12);
+}
+
+.guyub-dashboard .guyub-lapisan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.guyub-dashboard .guyub-lapisan button {
+    padding: 5px 12px;
+    border: 1px solid #cbd2d9;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12.5px;
+}
+
+.guyub-dashboard .guyub-lapisan button.guyub-aktif {
+    border-color: var(--guyub-biru);
+    background: var(--guyub-biru);
+    color: #fff;
+}
+
+.guyub-dashboard .guyub-bingkai {
+    position: relative;
+    /* Mengurung z-index Leaflet agar tidak menutupi menu Odoo */
+    isolation: isolate;
+}
+
+/* Modul lain di database yang sama bisa memaksa tinggi semua .leaflet-container dengan !important,
+   sehingga perlu selektor yang lebih spesifik */
+.guyub-dashboard .guyub-peta.leaflet-container {
+    /* Mengisi sisa layar agar kartu dan peta terlihat bersamaan */
+    height: clamp(380px, calc(100vh - 360px), 660px) !important;
+}
+
+.guyub-dashboard .guyub-peta {
+    width: 100%;
+    height: clamp(380px, calc(100vh - 360px), 660px);
+    border-radius: 6px;
+    background: #fafbfc;
+}
+
+.guyub-dashboard .guyub-memuat {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(18, 53, 91, 0.88);
+    color: #fff;
+    font-size: 12px;
+}
+
+.guyub-dashboard .guyub-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+}
+
+.guyub-dashboard .guyub-legenda li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.guyub-dashboard .guyub-legenda i {
+    width: 16px;
+    height: 12px;
+    border: 1px solid #cbd2d9;
+    border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+    .guyub-dashboard {
+        padding: 12px;
+    }
+
+    .guyub-dashboard .guyub-filter,
+    .guyub-dashboard .guyub-filter label,
+    .guyub-dashboard .guyub-filter select {
+        width: 100%;
+    }
+
+    .guyub-dashboard .guyub-kartu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guyub-dashboard .guyub-peta.leaflet-container {
+        height: 380px !important;
+    }
+}

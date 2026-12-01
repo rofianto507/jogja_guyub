@@ -1,0 +1,342 @@
+/** @odoo-module **/
+// Dashboard pimpinan: filter, kartu angka, dan peta bertingkat.
+// Seluruh angka dan hak akses ditentukan server (models/dashboard.py).
+// Jangan menyarangkan template string: pemadat aset Odoo membuang spasinya.
+
+import { Component, onMounted, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { loadCSS, loadJS } from "@web/core/assets";
+import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
+import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+
+const LEAFLET_JS = "/jogja_guyub/static/lib/leaflet/leaflet.js";
+const LEAFLET_CSS = "/jogja_guyub/static/lib/leaflet/leaflet.css";
+// Kewajiban lisensi sumber batas wilayah
+const ATRIBUSI = "Batas wilayah: BPS via OCHA/HDX (CC BY-IGO)";
+const WARNA = ["#cdeae5", "#93d2c8", "#4fb3a9", "#1f8a8a", "#12557a"];
+const WARNA_NOL = "#eef2f4";
+const WARNA_KOSONG = "#d5d9de";
+// Cukup gelap agar batas wilayah bernilai nol tetap terlihat
+const GARIS = { color: "#8aa4b8", weight: 1 };
+const GARIS_SOROT = { color: "#12355b", weight: 3 };
+
+export class GuyubDashboard extends Component {
+    static template = "jogja_guyub.Dashboard";
+    static props = { ...standardActionServiceProps };
+
+    setup() {
+        this.orm = useService("orm");
+        this.petaRef = useRef("peta");
+        this.state = useState({
+            pilihan: null,
+            data: null,
+            memuat: true,
+            gagal: false,
+            lapisan: "masalah",
+            periode: "semua",
+            pilar: "",
+            kategori: 0,
+            jejak: [{ tingkat: "diy", id: false, nama: "D.I. Yogyakarta" }],
+        });
+        this.geometri = new Map();
+        this.urutan = 0;
+        this.peta = null;
+        this.lapisanPeta = null;
+        this.wilayahTergambar = null;
+
+        onWillStart(async () => {
+            // Jangan memuat ulang bila sudah ada: global L milik modul lain tidak boleh tertimpa
+            if (!window.L) {
+                await loadCSS(LEAFLET_CSS);
+                await loadJS(LEAFLET_JS);
+            }
+            this.state.pilihan = await this.orm.call("guyub.dashboard", "pilihan", []);
+        });
+        onMounted(() => {
+            this.buatPeta();
+            this.muat();
+        });
+        onWillUnmount(() => this.bongkarPeta());
+    }
+
+    get tempat() {
+        return this.state.jejak[this.state.jejak.length - 1];
+    }
+
+    buatPeta() {
+        const L = window.L;
+        this.peta = L.map(this.petaRef.el, {
+            zoomSnap: 0.25,
+            scrollWheelZoom: false,
+            attributionControl: false,
+        });
+        L.control.attribution({ prefix: false }).addAttribution(ATRIBUSI).addTo(this.peta);
+        this.peta.setView([-7.88, 110.42], 10);
+        this.pengamat = new ResizeObserver(() => this.paskan());
+        this.pengamat.observe(this.petaRef.el);
+    }
+
+    paskan() {
+        if (!this.peta) {
+            return;
+        }
+        this.peta.invalidateSize();
+        // Wilayah dipaskan ulang agar tidak terpotong saat ukuran wadah berubah
+        if (this.lapisanPeta && this.lapisanPeta.getBounds().isValid()) {
+            this.peta.fitBounds(this.lapisanPeta.getBounds(), { padding: [12, 12], animate: false });
+        }
+    }
+
+    bongkarPeta() {
+        this.urutan++;
+        if (this.pengamat) {
+            this.pengamat.disconnect();
+        }
+        if (this.peta) {
+            this.peta.remove();
+            this.peta = null;
+        }
+    }
+
+    async muat() {
+        const nomor = ++this.urutan;
+        const tempat = this.tempat;
+        const saring = {
+            periode: this.state.periode,
+            tingkat: tempat.tingkat,
+            wilayah_id: tempat.id,
+            pilar: this.state.pilar || false,
+            kategori_id: this.state.kategori || false,
+        };
+        this.state.memuat = true;
+        this.state.gagal = false;
+        try {
+            const kunci = tempat.tingkat + ":" + tempat.id;
+            if (!this.geometri.has(kunci)) {
+                const hasil = await this.orm.call("guyub.dashboard", "geometri", [tempat.tingkat, tempat.id]);
+                this.geometri.set(kunci, this.bentuk(hasil.wilayah));
+            }
+            const data = await this.orm.call("guyub.dashboard", "ambil", [saring]);
+            // Jawaban lama diabaikan bila filter sudah berganti
+            if (nomor !== this.urutan) {
+                return;
+            }
+            this.state.data = data;
+            this.gambar(kunci);
+        } catch (galat) {
+            if (nomor === this.urutan) {
+                this.state.gagal = true;
+            }
+            throw galat;
+        } finally {
+            if (nomor === this.urutan) {
+                this.state.memuat = false;
+            }
+        }
+    }
+
+    bentuk(wilayah) {
+        const fitur = [];
+        for (const satu of wilayah) {
+            if (!satu.geometry) {
+                continue;
+            }
+            const isi = JSON.parse(satu.geometry);
+            fitur.push({
+                type: "Feature",
+                properties: { id: satu.id, nama: satu.nama },
+                geometry: isi.type === "Feature" ? isi.geometry : isi,
+            });
+        }
+        return { type: "FeatureCollection", features: fitur };
+    }
+
+    // Peta
+
+    nilai(id) {
+        const lapisan = this.state.data.peta[this.state.lapisan] || {};
+        const angka = lapisan[id];
+        return angka === undefined ? null : angka;
+    }
+
+    get puncak() {
+        if (this.state.lapisan === "capaian") {
+            return 100;
+        }
+        const lapisan = this.state.data.peta[this.state.lapisan] || {};
+        return Math.max(0, ...Object.values(lapisan).map((v) => v || 0));
+    }
+
+    warna(angka) {
+        if (angka === null) {
+            return WARNA_KOSONG;
+        }
+        if (!angka) {
+            return WARNA_NOL;
+        }
+        const kelas = Math.ceil((angka / this.puncak) * WARNA.length) - 1;
+        return WARNA[Math.min(WARNA.length - 1, Math.max(0, kelas))];
+    }
+
+    get legenda() {
+        if (!this.state.data) {
+            return [];
+        }
+        const capaian = this.state.lapisan === "capaian";
+        const puncak = this.puncak;
+        const butir = [{ warna: capaian ? WARNA_KOSONG : WARNA_NOL, teks: capaian ? "Belum ada data" : "0" }];
+        if (capaian) {
+            butir.push({ warna: WARNA_NOL, teks: "0%" });
+        }
+        let bawah = 0;
+        for (let n = 0; n < WARNA.length && puncak; n++) {
+            const atas = capaian ? (n + 1) * 20 : Math.floor((puncak * (n + 1)) / WARNA.length);
+            if (atas > bawah) {
+                const rentang = capaian ? "sampai " + atas + "%" : this.rentang(bawah + 1, atas);
+                butir.push({ warna: WARNA[n], teks: rentang });
+                bawah = atas;
+            }
+        }
+        return butir;
+    }
+
+    rentang(dari, sampai) {
+        return dari === sampai ? String(sampai) : dari + " - " + sampai;
+    }
+
+    teksNilai(angka) {
+        if (angka === null) {
+            return "Belum ada data";
+        }
+        return this.state.lapisan === "capaian" ? angka + "%" : String(angka);
+    }
+
+    get namaLapisan() {
+        const cocok = this.state.pilihan.lapisan.find((l) => l[0] === this.state.lapisan);
+        return cocok ? cocok[1] : "";
+    }
+
+    isiTooltip(fitur) {
+        // Disusun sebagai elemen dengan textContent agar nama tidak dibaca sebagai HTML
+        const wadah = document.createElement("div");
+        const nama = document.createElement("strong");
+        nama.textContent = fitur.properties.nama;
+        const angka = document.createElement("div");
+        angka.textContent = this.namaLapisan + ": " + this.teksNilai(this.nilai(fitur.properties.id));
+        wadah.append(nama, angka);
+        return wadah;
+    }
+
+    gaya(fitur) {
+        return {
+            fillColor: this.warna(this.nilai(fitur.properties.id)),
+            fillOpacity: 0.92,
+            ...GARIS,
+        };
+    }
+
+    gambar(kunci) {
+        if (!this.peta || !this.state.data) {
+            return;
+        }
+        const L = window.L;
+        const koleksi = this.geometri.get(kunci);
+        const pindah = this.wilayahTergambar !== kunci;
+        if (this.lapisanPeta) {
+            this.lapisanPeta.remove();
+        }
+        this.lapisanPeta = L.geoJSON(koleksi, {
+            style: (fitur) => this.gaya(fitur),
+            onEachFeature: (fitur, bagian) => {
+                bagian.bindTooltip(() => this.isiTooltip(fitur), { sticky: true });
+                bagian.on({
+                    mouseover: () => {
+                        bagian.setStyle(GARIS_SOROT);
+                        bagian.bringToFront();
+                    },
+                    mouseout: () => bagian.setStyle(GARIS),
+                    click: () => this.telusuri(fitur.properties.id, fitur.properties.nama),
+                });
+            },
+        }).addTo(this.peta);
+        if (pindah && koleksi.features.length) {
+            this.peta.invalidateSize();
+            this.peta.fitBounds(this.lapisanPeta.getBounds(), { padding: [12, 12], animate: false });
+        }
+        this.wilayahTergambar = kunci;
+    }
+
+    // Tindakan pengguna
+
+    telusuri(id, nama) {
+        if (this.tempat.tingkat === "desa" || this.state.memuat) {
+            return;
+        }
+        this.state.jejak.push({ tingkat: this.state.data.tingkat_anak, id: id, nama: nama });
+        this.muat();
+    }
+
+    kembaliKe(posisi) {
+        if (posisi < this.state.jejak.length - 1) {
+            this.state.jejak.splice(posisi + 1);
+            this.muat();
+        }
+    }
+
+    pilihWilayah(ev) {
+        const id = Number(ev.target.value);
+        const cocok = this.state.data.anak.find((a) => a.id === id);
+        ev.target.value = "";
+        if (cocok) {
+            this.telusuri(cocok.id, cocok.nama);
+        }
+    }
+
+    ubahFilter(nama, ev) {
+        const nilai = ev.target.value;
+        this.state[nama] = nama === "kategori" ? Number(nilai) : nilai;
+        this.muat();
+    }
+
+    pilihLapisan(kode) {
+        this.state.lapisan = kode;
+        if (this.state.data) {
+            this.gambar(this.wilayahTergambar);
+        }
+    }
+
+    // Kartu angka
+
+    get kartu() {
+        const a = this.state.data.angka;
+        const c = this.state.data.capaian_total;
+        const kartu = [
+            { kode: "sambang", judul: "Kegiatan Polisi Bersama Masyarakat", nilai: a.sambang,
+              rinci: "Sambang, dari " + a.giat + " giat lapangan" },
+            { kode: "kolaborasi", judul: "Kegiatan Kolaborasi Tiga Pilar", nilai: a.kolaborasi,
+              rinci: a.kolaborasi_lengkap + " di antaranya lengkap 3 pilar" },
+            { kode: "masalah", judul: "Permasalahan", nilai: a.masalah, rinci: "Tercatat, tanpa yang ditolak" },
+            { kode: "selesai", judul: "Selesai", nilai: a.selesai, rinci: a.belum + " belum selesai" },
+            { kode: "persen", judul: "Capaian Selesai", nilai: this.persen(c.persen_selesai),
+              rinci: c.selesai + " dari " + c.terverifikasi + " terverifikasi" },
+            { kode: "tepat", judul: "Selesai Tepat Tenggat", nilai: this.persen(c.persen_tepat),
+              rinci: c.tepat + " dari " + c.selesai + " yang selesai" },
+        ];
+        if (this.state.pilihan.boleh_poliran) {
+            kartu.push(
+                { kode: "pencari", judul: "Masyarakat Terdata POLIRAN", nilai: a.pencari,
+                  rinci: a.pencari_terverifikasi + " diverifikasi, " + a.pencari_baru + " baru" },
+                { kode: "peserta", judul: "Peserta Pelatihan", nilai: a.peserta, rinci: "Orang terdaftar" },
+                { kode: "terserap", judul: "Terserap Kerja", nilai: a.terserap,
+                  rinci: a.kebutuhan + " posisi masih dibutuhkan" }
+            );
+        }
+        return kartu;
+    }
+
+    persen(angka) {
+        return angka === null ? "-" : angka + "%";
+    }
+}
+
+registry.category("actions").add("guyub_dashboard", GuyubDashboard);

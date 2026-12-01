@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.10.0',
+    'version': '19.0.1.11.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -17,6 +17,7 @@ Tahap D3: tampilan permasalahan, Tugas Saya, dan data demo permasalahan.
 Tahap C1: data, hak akses, dan alur pelatihan serta penyaluran tenaga kerja.
 Tahap C2: tampilan pelatihan, pencarian kandidat, rekap kekurangan keahlian, dan data demo.
 Tahap E1: perhitungan indikator dashboard pimpinan.
+Tahap E2: layar dashboard dengan filter, kartu angka, dan peta bertingkat.
 Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sistem ini.
 """,
     'category': 'Tools',
@@ -41,8 +42,17 @@ Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sist
         'views/usaha_views.xml',
         'views/masalah_views.xml',
         'views/poliran_views.xml',
+        'views/dashboard_views.xml',
         'views/menu.xml',
     ],
+    # Leaflet tidak dimasukkan ke bundel; dimuat dashboard hanya bila belum tersedia
+    'assets': {
+        'web.assets_backend': [
+            'jogja_guyub/static/src/dashboard/dashboard.css',
+            'jogja_guyub/static/src/dashboard/dashboard.xml',
+            'jogja_guyub/static/src/dashboard/dashboard.js',
+        ],
+    },
     'demo': [
         'demo/00_instansi.xml',
         'demo/01_users.xml',
@@ -50,6 +60,7 @@ Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sist
         'demo/03_giat_tni.xml',
         'demo/04_masalah.xml',
         'demo/05_poliran.xml',
+        'demo/06_wilayah.xml',
     ],
     'installable': True,
     'application': True,

@@ -4,6 +4,10 @@
               web_icon="jogja_guyub,static/description/icon.png"
               groups="jogja_guyub.group_user"/>
 
+    <!-- Urutan pertama: menjadi halaman awal aplikasi Guyub -->
+    <menuitem id="menu_guyub_dashboard" name="Dashboard" parent="menu_guyub_root"
+              action="action_guyub_dashboard" sequence="1"/>
+
     <menuitem id="menu_guyub_sambang" name="Giat Lapangan" parent="menu_guyub_root"
               action="action_guyub_sambang" sequence="10"/>
 
