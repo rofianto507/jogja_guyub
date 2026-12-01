@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
+        <record id="seq_guyub_masalah" model="ir.sequence">
+            <field name="name">Nomor Permasalahan Guyub</field>
+            <field name="code">guyub.masalah</field>
+            <field name="prefix">MSL/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="implementation">no_gap</field>
+            <field name="company_id" eval="False"/>
+        </record>
         <!-- no_gap: nomor tidak ikut terpakai bila transaksi dibatalkan, misalnya saat tes -->
         <record id="seq_guyub_sambang" model="ir.sequence">
             <field name="name">Nomor Giat Lapangan Guyub</field>

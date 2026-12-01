@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="kategori_kamtibmas" model="guyub.kategori.masalah">
+            <field name="name">Kamtibmas</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="kategori_sosial" model="guyub.kategori.masalah">
+            <field name="name">Sosial</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="kategori_ekonomi" model="guyub.kategori.masalah">
+            <field name="name">Ekonomi</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="kategori_layanan" model="guyub.kategori.masalah">
+            <field name="name">Layanan Publik</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="kategori_infrastruktur" model="guyub.kategori.masalah">
+            <field name="name">Infrastruktur</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="kategori_bencana" model="guyub.kategori.masalah">
+            <field name="name">Kebencanaan</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="kategori_lainnya" model="guyub.kategori.masalah">
+            <field name="name">Lainnya</field>
+            <field name="sequence">70</field>
+        </record>
+    </data>
+</odoo>

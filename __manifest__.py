@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -11,6 +11,7 @@ Tahap A: wilayah D.I. Yogyakarta, instansi tiga pilar, peran pengguna, dan akun 
 Tahap B1: data dan hak akses sambang, pencari kerja, usaha, dan kebutuhan tenaga kerja.
 Tahap B2: tampilan, verifikasi pencari kerja, penanda data serupa, dan data demo pendataan.
 Tahap B3: giat lapangan Polri (Sambang) dan Babinsa (Komsos) dengan pelaporan bertingkat.
+Tahap D1: data dan hak akses pengaduan dan permasalahan.
 """,
     'category': 'Tools',
     'author': 'Cv Sel Studio',
@@ -20,8 +21,10 @@ Tahap B3: giat lapangan Polri (Sambang) dan Babinsa (Komsos) dengan pelaporan be
         'security/security.xml',
         'security/ir.model.access.csv',
         'security/rules.xml',
+        'security/rules_masalah.xml',
         'data/sequence.xml',
         'data/keahlian.xml',
+        'data/kategori_masalah.xml',
         'data/wilayah_diy.xml',
         'views/wilayah_views.xml',
         'views/instansi_views.xml',

@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Permasalahan dan data turunannya. Penugasan yang dibatalkan tidak memberi akses.
+    Setiap grup yang punya hak akses WAJIB punya rule untuk operasi yang sama.
+-->
+<odoo>
+
+    <!-- ─── masalah ─── -->
+    <record id="rule_masalah_petugas_lihat" model="ir.rule">
+        <field name="name">guyub masalah: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_petugas_isi" model="ir.rule">
+        <field name="name">guyub masalah: petugas isi</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('petugas_id', '=', user.id), ('state', '=', 'baru')] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_petugas_buat" model="ir.rule">
+        <field name="name">guyub masalah: petugas buat</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('petugas_id', '=', user.id)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_operator_lihat" model="ir.rule">
+        <field name="name">guyub masalah: operator lihat</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_operator_buat" model="ir.rule">
+        <field name="name">guyub masalah: operator buat</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('petugas_id', '=', user.id)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_operator_ubah" model="ir.rule">
+        <field name="name">guyub masalah: operator ubah</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('instansi_id', 'child_of', user.guyub_instansi_id.id)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub masalah: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_posko_semua" model="ir.rule">
+        <field name="name">guyub masalah: posko semua</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_admin_semua" model="ir.rule">
+        <field name="name">guyub masalah: admin semua</field>
+        <field name="model_id" ref="model_guyub_masalah"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── penugasan ─── -->
+    <record id="rule_penugasan_petugas_lihat" model="ir.rule">
+        <field name="name">guyub penugasan: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_penugasan"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penugasan_operator_lihat" model="ir.rule">
+        <field name="name">guyub penugasan: operator lihat</field>
+        <field name="model_id" ref="model_guyub_penugasan"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penugasan_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub penugasan: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_penugasan"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penugasan_posko_lihat" model="ir.rule">
+        <field name="name">guyub penugasan: posko lihat</field>
+        <field name="model_id" ref="model_guyub_penugasan"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_penugasan_admin_lihat" model="ir.rule">
+        <field name="name">guyub penugasan: admin lihat</field>
+        <field name="model_id" ref="model_guyub_penugasan"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── perkembangan ─── -->
+    <record id="rule_perkembangan_petugas_lihat" model="ir.rule">
+        <field name="name">guyub perkembangan: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_perkembangan"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_perkembangan_operator_lihat" model="ir.rule">
+        <field name="name">guyub perkembangan: operator lihat</field>
+        <field name="model_id" ref="model_guyub_perkembangan"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_perkembangan_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub perkembangan: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_perkembangan"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_perkembangan_posko_lihat" model="ir.rule">
+        <field name="name">guyub perkembangan: posko lihat</field>
+        <field name="model_id" ref="model_guyub_perkembangan"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_perkembangan_admin_lihat" model="ir.rule">
+        <field name="name">guyub perkembangan: admin lihat</field>
+        <field name="model_id" ref="model_guyub_perkembangan"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ─── masalah_foto ─── -->
+    <record id="rule_masalah_foto_petugas_lihat" model="ir.rule">
+        <field name="name">guyub masalah foto: petugas lihat</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_operator_lihat" model="ir.rule">
+        <field name="name">guyub masalah foto: operator lihat</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_pimpinan_lihat" model="ir.rule">
+        <field name="name">guyub masalah foto: pimpinan lihat</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_pimpinan'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', ['|', ('instansi_id', 'child_of', user.guyub_instansi_id.id), ('penugasan_ids', 'any', [('instansi_id', 'child_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_posko_lihat" model="ir.rule">
+        <field name="name">guyub masalah foto: posko lihat</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_posko'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_admin_lihat" model="ir.rule">
+        <field name="name">guyub masalah foto: admin lihat</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_petugas_tambah" model="ir.rule">
+        <field name="name">guyub masalah foto: petugas tambah</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_petugas'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', [('petugas_id', '=', user.id), ('state', '=', 'baru')]), ('penugasan_id', '=', False), ('perkembangan_id', '=', False)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_masalah_foto_operator_tambah" model="ir.rule">
+        <field name="name">guyub masalah foto: operator tambah</field>
+        <field name="model_id" ref="model_guyub_masalah_foto"/>
+        <field name="groups" eval="[(4, ref('group_operator'))]"/>
+        <field name="domain_force">[('masalah_id', 'any', [('petugas_id', '=', user.id), ('state', '=', 'baru')]), ('penugasan_id', '=', False), ('perkembangan_id', '=', False)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>
