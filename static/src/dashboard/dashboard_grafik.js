@@ -7,6 +7,8 @@ const BIRU = "#12355b";
 const TOSKA = "#1f8a8a";
 const TEKS = "#52606d";
 const GARIS_BANTU = "#e6ecf0";
+// Grafik digambar di kanvas, yang tidak mengenal "inherit": nilai itu membuat ukuran huruf diabaikan
+const HURUF = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 function namaBulan(kunci) {
@@ -17,7 +19,7 @@ function namaBulan(kunci) {
 function dasar() {
     return {
         animationDuration: 300,
-        textStyle: { fontFamily: "inherit", color: TEKS },
+        textStyle: { fontFamily: HURUF, color: TEKS },
         grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
         tooltip: { trigger: "axis", renderMode: "richText", confine: true },
     };
@@ -88,14 +90,12 @@ export function opsiStatus(baris) {
     const jumlahPer = new Map(isi.map((b) => [b.nama, b.jumlah]));
     return {
         animationDuration: 300,
-        textStyle: { fontFamily: "inherit", color: TEKS },
+        textStyle: { fontFamily: HURUF, color: TEKS },
         tooltip: { trigger: "item", renderMode: "richText", confine: true, formatter: "{b}: {c} ({d}%)" },
         // Total di lubang donat
         title: {
-            text: String(total), subtext: "Permasalahan", left: "29%", top: "center",
-            textAlign: "center", itemGap: 2,
-            textStyle: { fontSize: 24, fontWeight: 700, color: BIRU },
-            subtextStyle: { fontSize: 11, color: TEKS },
+            text: String(total), left: "29.5%", top: "center", textAlign: "center",
+            textStyle: { fontFamily: HURUF, fontSize: 44, fontWeight: 700, color: BIRU },
         },
         legend: {
             orient: "vertical", left: "60%", top: "center", icon: "circle",
