@@ -10,7 +10,7 @@ access_guyub_instansi_admin,guyub.instansi admin,model_guyub_instansi,jogja_guyu
 access_guyub_sambang_petugas,guyub.sambang petugas,model_guyub_sambang,jogja_guyub.group_petugas,1,1,1,0
 access_guyub_sambang_operator,guyub.sambang operator,model_guyub_sambang,jogja_guyub.group_operator,1,1,1,0
 access_guyub_sambang_pimpinan,guyub.sambang pimpinan,model_guyub_sambang,jogja_guyub.group_pimpinan,1,0,0,0
-access_guyub_sambang_posko,guyub.sambang posko,model_guyub_sambang,jogja_guyub.group_posko,1,1,0,0
+access_guyub_sambang_posko,guyub.sambang posko,model_guyub_sambang,jogja_guyub.group_posko,1,0,0,0
 access_guyub_sambang_admin,guyub.sambang admin,model_guyub_sambang,jogja_guyub.group_admin,1,1,1,0
 access_guyub_sambang_foto_petugas,guyub.sambang.foto petugas,model_guyub_sambang_foto,jogja_guyub.group_petugas,1,1,1,0
 access_guyub_sambang_foto_operator,guyub.sambang.foto operator,model_guyub_sambang_foto,jogja_guyub.group_operator,1,1,1,0

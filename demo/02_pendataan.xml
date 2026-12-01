@@ -11,7 +11,6 @@
             <field name="instansi_id" ref="demo_polsek_depok"/>
             <field name="tanggal" eval="(datetime.today() - timedelta(days=12)).strftime('%Y-%m-%d')"/>
             <field name="desa_id" ref="desa_34_04_07_2001"/>
-            <field name="klasifikasi">biasa</field>
             <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_koramil_depok'), ref('demo_kalurahan_caturtunggal')])]"/>
             <field name="uraian">Sambang ke padukuhan bersama Babinsa dan pamong. Bertemu pengurus karang taruna.</field>
             <field name="peserta_user_ids" eval="[(6, 0, [ref('demo_user_babinsa'), ref('demo_user_pamong')])]"/>
@@ -22,20 +21,10 @@
             <field name="instansi_id" ref="demo_polsek_depok"/>
             <field name="tanggal" eval="(datetime.today() - timedelta(days=6)).strftime('%Y-%m-%d')"/>
             <field name="desa_id" ref="desa_34_04_07_2001"/>
-            <field name="klasifikasi">biasa</field>
             <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_kalurahan_caturtunggal')])]"/>
             <field name="uraian">Sambang ke sentra usaha rumahan untuk mendata kebutuhan tenaga kerja.</field>
             <field name="peserta_user_ids" eval="[(6, 0, [ref('demo_user_pamong')])]"/>
             <field name="aspirasi">Pelaku usaha kesulitan mencari tenaga yang sudah terampil.</field>
-        </record>
-        <record id="demo_sambang_3" model="guyub.sambang">
-            <field name="petugas_id" ref="demo_user_bhabin"/>
-            <field name="instansi_id" ref="demo_polsek_depok"/>
-            <field name="tanggal" eval="(datetime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
-            <field name="desa_id" ref="desa_34_04_07_2003"/>
-            <field name="klasifikasi">rahasia</field>
-            <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_koramil_depok')])]"/>
-            <field name="uraian">Sambang tindak lanjut informasi warga. Rincian hanya untuk pihak yang berwenang.</field>
         </record>
         <record id="demo_pencari_1" model="guyub.pencari.kerja">
             <field name="petugas_id" ref="demo_user_bhabin"/>

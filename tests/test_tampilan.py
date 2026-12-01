@@ -88,8 +88,8 @@ class TestDataSerupa(KasusPendataan):
         self.assertFalse(self.ganda(pertama))
 
     def test_petugas_tidak_tahu_data_milik_orang_lain(self):
-        milik = self.warga(self.petugas, name='Uji Rahasia Ganda')
-        self.warga(self.petugas2, name='Uji Rahasia Ganda')
+        milik = self.warga(self.petugas, name='Uji Ganda Tersembunyi')
+        self.warga(self.petugas2, name='Uji Ganda Tersembunyi')
         for user in (self.petugas, self.operator):
             for kolom in ('mungkin_ganda', 'ganda_ids', 'nama_kunci', 'kontak_kunci'):
                 with self.assertRaises(AccessError, msg='%s %s' % (user.login, kolom)):
@@ -151,22 +151,16 @@ class TestForm(KasusPendataan):
     def test_field_terkunci_sesuai_peran(self):
         sambang = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang())
 
-        def bendera(user):
-            rec = self.sebagai(user, 'guyub.sambang').browse(sambang.id)
-            return rec.guyub_bisa_ubah, rec.guyub_bisa_klasifikasi
+        def bisa(user):
+            return self.sebagai(user, 'guyub.sambang').browse(sambang.id).guyub_bisa_ubah
 
-        self.assertEqual(bendera(self.petugas), (True, False))
-        self.assertEqual(bendera(self.operator), (False, True))
-        self.assertEqual(bendera(self.posko), (False, True))
-        self.assertEqual(bendera(self.pimpinan), (False, False))
-        self.assertEqual(bendera(self.admin), (True, True))
+        for user, harapan in ((self.petugas, True), (self.admin, True), (self.operator, False),
+                              (self.posko, False), (self.pimpinan, False)):
+            self.assertEqual(bisa(user), harapan, user.login)
 
         form = self.form(self.operator, 'guyub.sambang', 'view_guyub_sambang_form', sambang)
         with self.assertRaises(AssertionError):
             form.uraian = 'Diubah operator'
-        form.klasifikasi = 'rahasia'
-        form.save()
-        self.assertEqual(sambang.klasifikasi, 'rahasia')
 
     def test_pencari_kerja_terkunci_sesudah_verifikasi(self):
         warga = self.baru(self.petugas, 'guyub.pencari.kerja', self.nilai_pencari())

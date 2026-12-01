@@ -12,7 +12,6 @@
                 <field name="petugas_id" widget="many2one_avatar_user"/>
                 <field name="instansi_id"/>
                 <field name="jumlah_pencari_kerja" string="Pencari Kerja"/>
-                <field name="klasifikasi" widget="badge" decoration-danger="klasifikasi == 'rahasia'"/>
             </list>
         </field>
     </record>
@@ -26,7 +25,6 @@
                     <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/>
                     <field name="guyub_bisa_ubah" invisible="1"/>
-                    <field name="guyub_bisa_klasifikasi" invisible="1"/>
                     <field name="guyub_admin" invisible="1"/>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
@@ -36,7 +34,6 @@
                             <field name="jenis"/>
                             <field name="tanggal" readonly="not guyub_bisa_ubah"/>
                             <field name="desa_id" readonly="not guyub_bisa_ubah" options="{'no_create': True}"/>
-                            <field name="klasifikasi" readonly="not guyub_bisa_klasifikasi"/>
                         </group>
                         <group>
                             <field name="petugas_id" readonly="not guyub_admin" options="{'no_create': True}"/>
@@ -158,8 +155,6 @@
                 <filter name="milik_saya" string="Giat Saya" domain="[('petugas_id', '=', uid)]"/>
                 <filter name="jenis_sambang" string="Sambang" domain="[('jenis', '=', 'sambang')]"/>
                 <filter name="jenis_komsos" string="Komsos" domain="[('jenis', '=', 'komsos')]"/>
-                <separator/>
-                <filter name="rahasia" string="Rahasia" domain="[('klasifikasi', '=', 'rahasia')]"/>
                 <separator/>
                 <filter name="tanggal" string="Tanggal" date="tanggal"/>
                 <separator/>

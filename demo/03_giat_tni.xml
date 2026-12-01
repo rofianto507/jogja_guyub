@@ -9,7 +9,6 @@
             <field name="instansi_id" ref="demo_koramil_depok"/>
             <field name="tanggal" eval="(datetime.today() - timedelta(days=9)).strftime('%Y-%m-%d')"/>
             <field name="desa_id" ref="desa_34_04_07_2001"/>
-            <field name="klasifikasi">biasa</field>
             <field name="peserta_instansi_ids" eval="[(6, 0, [ref('demo_polsek_depok'), ref('demo_kalurahan_caturtunggal')])]"/>
             <field name="peserta_user_ids" eval="[(6, 0, [ref('demo_user_bhabin'), ref('demo_user_pamong')])]"/>
             <field name="uraian">Komsos bersama warga dan pengurus padukuhan, dihadiri Bhabinkamtibmas dan pamong.</field>
@@ -20,17 +19,8 @@
             <field name="instansi_id" ref="demo_koramil_depok"/>
             <field name="tanggal" eval="(datetime.today() - timedelta(days=4)).strftime('%Y-%m-%d')"/>
             <field name="desa_id" ref="desa_34_04_07_2001"/>
-            <field name="klasifikasi">biasa</field>
             <field name="uraian">Komsos dengan kelompok tani setempat mengenai persiapan musim tanam.</field>
             <field name="aspirasi">Kelompok tani meminta pendampingan pengairan.</field>
-        </record>
-        <record id="demo_komsos_3" model="guyub.sambang">
-            <field name="petugas_id" ref="demo_user_babinsa"/>
-            <field name="instansi_id" ref="demo_koramil_depok"/>
-            <field name="tanggal" eval="(datetime.today() - timedelta(days=1)).strftime('%Y-%m-%d')"/>
-            <field name="desa_id" ref="desa_34_04_07_2001"/>
-            <field name="klasifikasi">rahasia</field>
-            <field name="uraian">Tindak lanjut informasi warga. Rincian hanya untuk pihak yang berwenang.</field>
         </record>
     </data>
 </odoo>

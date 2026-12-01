@@ -112,27 +112,19 @@ class TestSambang(KasusPendataan):
             self.baru(self.admin, 'guyub.sambang', self.nilai_sambang(instansi_id=self.pemda.id))
 
     def test_matriks_keterlihatan(self):
-        peserta = {'peserta_user_ids': [Command.link(self.petugas_tni.id)],
-                   'peserta_instansi_ids': [Command.link(self.tni.id)]}
-        biasa = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(**peserta))
-        rahasia = self.baru(self.petugas, 'guyub.sambang',
-                            self.nilai_sambang(klasifikasi='rahasia', **peserta))
-        # Jalur komando pembuat, Posko, dan Administrator melihat keduanya
-        for user in (self.petugas, self.operator, self.pimpinan, self.posko, self.admin):
-            self.assertTrue(self.terlihat(user, biasa), user.login)
-            self.assertTrue(self.terlihat(user, rahasia), user.login)
-        # Instansi peserta hanya melihat yang Biasa
-        for user in (self.operator_tni, self.pimpinan_tni):
-            self.assertTrue(self.terlihat(user, biasa), user.login)
-            self.assertFalse(self.terlihat(user, rahasia), user.login)
-        for user in (self.petugas2, self.operator_lain):
-            self.assertFalse(self.terlihat(user, biasa), user.login)
-            self.assertFalse(self.terlihat(user, rahasia), user.login)
-        # Akun peserta: hanya yang Biasa
-        self.assertTrue(self.terlihat(self.petugas_tni, biasa))
-        self.assertFalse(self.terlihat(self.petugas_tni, rahasia))
+        giat = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(
+            peserta_user_ids=[Command.link(self.petugas_tni.id)],
+            peserta_instansi_ids=[Command.link(self.tni.id)]))
+        for user in (self.petugas, self.operator, self.pimpinan, self.posko, self.admin,
+                     self.petugas_tni, self.operator_tni, self.pimpinan_tni):
+            self.assertTrue(self.terlihat(user, giat), user.login)
+        for user in (self.petugas2, self.operator_lain, self.operator_pemda):
+            self.assertFalse(self.terlihat(user, giat), user.login)
         with self.assertRaises(AccessError):
-            self.terlihat(self.poliran, biasa)
+            self.terlihat(self.poliran, giat)
+
+    def test_tidak_ada_klasifikasi_rahasia(self):
+        self.assertNotIn('klasifikasi', self.env['guyub.sambang']._fields)
 
     def test_tanpa_peserta_tni_tidak_melihat(self):
         sambang = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang())
@@ -150,46 +142,30 @@ class TestSambang(KasusPendataan):
                 self.ubah(user, sambang, {'uraian': 'Diubah pihak lain'})
         self.assertEqual(sambang.uraian, 'Diperbaiki')
 
-    def test_perubahan_klasifikasi(self):
-        sambang = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(
-            peserta_instansi_ids=[Command.link(self.tni.id)]))
-        for user in (self.petugas, self.operator_lain, self.operator_tni, self.pimpinan):
-            with self.assertRaises(AccessError, msg=user.login):
-                self.ubah(user, sambang, {'klasifikasi': 'rahasia'})
-        self.ubah(self.operator, sambang, {'klasifikasi': 'rahasia'})
-        self.assertEqual(sambang.klasifikasi, 'rahasia')
-        self.ubah(self.posko, sambang, {'klasifikasi': 'biasa'})
-        self.assertEqual(sambang.klasifikasi, 'biasa')
-
     def test_foto_mengikuti_akses_sambang(self):
-        peserta = {'peserta_user_ids': [Command.link(self.petugas_tni.id)]}
-        biasa = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(**peserta))
-        rahasia = self.baru(self.petugas, 'guyub.sambang',
-                            self.nilai_sambang(klasifikasi='rahasia', **peserta))
+        biasa = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(
+            peserta_user_ids=[Command.link(self.petugas_tni.id)]))
         foto = self.baru(self.petugas, 'guyub.sambang.foto', {'sambang_id': biasa.id, 'foto': PNG})
-        foto_rahasia = self.baru(self.petugas, 'guyub.sambang.foto',
-                                 {'sambang_id': rahasia.id, 'foto': PNG})
-        self.assertTrue(self.terlihat(self.petugas_tni, foto))
-        self.assertFalse(self.terlihat(self.petugas_tni, foto_rahasia))
-        self.assertTrue(self.terlihat(self.operator, foto_rahasia))
-        self.assertFalse(self.terlihat(self.operator_tni, foto_rahasia))
-        for user in (self.petugas2, self.operator_lain):
+        for user in (self.petugas_tni, self.operator, self.pimpinan, self.posko):
+            self.assertTrue(self.terlihat(user, foto), user.login)
+        for user in (self.petugas2, self.operator_lain, self.operator_tni):
             self.assertFalse(self.terlihat(user, foto), user.login)
         for user in (self.petugas2, self.petugas_tni, self.operator, self.posko):
             with self.assertRaises(AccessError, msg=user.login):
                 self.baru(user, 'guyub.sambang.foto', {'sambang_id': biasa.id, 'foto': PNG})
         # Berkas fisiknya juga tidak boleh terbaca lewat ir.attachment
         lampiran = self.env['ir.attachment'].sudo().search(
-            [('res_model', '=', 'guyub.sambang.foto'), ('res_id', '=', foto_rahasia.id),
+            [('res_model', '=', 'guyub.sambang.foto'), ('res_id', '=', foto.id),
              ('res_field', '=', 'foto')])
         self.assertTrue(lampiran)
-        for user in (self.petugas2, self.petugas_tni):
+        for user in (self.petugas2, self.operator_tni):
             self.env.invalidate_all()
             with self.assertRaises(AccessError, msg=user.login):
                 lampiran.with_user(user).read(['datas'])
         milik_lain = self.baru(self.petugas2, 'guyub.sambang', self.nilai_sambang())
         with self.assertRaises(AccessError):
             self.ubah(self.petugas, foto, {'sambang_id': milik_lain.id})
+
 
 
 @tagged('post_install', '-at_install', 'jogja_guyub')

@@ -156,14 +156,6 @@ class TestMasalahData(KasusMasalah):
                     self.assertLogs('odoo.sql_db', 'ERROR'):
                 self.masalah(**nilai)
 
-    def test_dari_giat_rahasia_otomatis_rahasia(self):
-        giat = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(klasifikasi='rahasia'))
-        langsung = self.masalah(asal='giat', sambang_id=giat.id, klasifikasi='biasa')
-        self.assertEqual(langsung.klasifikasi, 'rahasia')
-        susulan = self.masalah()
-        self.ubah(self.petugas, susulan, {'asal': 'giat', 'sambang_id': giat.id})
-        self.assertEqual(susulan.klasifikasi, 'rahasia')
-
     def test_akses_masalah_tidak_membuka_giat_dan_sebaliknya(self):
         giat = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang(
             peserta_instansi_ids=[Command.link(self.tni.id)]))

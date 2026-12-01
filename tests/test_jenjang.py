@@ -49,14 +49,13 @@ class TestJenjang(KasusPendataan):
         return self.baru(self.babinsa, 'guyub.sambang', self.nilai_sambang(**nilai))
 
     def test_laporan_naik_berjenjang_tanpa_persetujuan(self):
-        for klasifikasi in ('biasa', 'rahasia'):
-            giat = self.giat(klasifikasi=klasifikasi)
-            self.assertEqual((giat.jenis, giat.instansi_id), ('komsos', self.koramil))
-            for sebutan, user in self.atasan.items():
-                self.assertTrue(self.terlihat(user, giat), '%s %s' % (sebutan, klasifikasi))
-            for sebutan, user in self.luar_jalur.items():
-                self.assertFalse(self.terlihat(user, giat), '%s %s' % (sebutan, klasifikasi))
-            self.assertFalse(self.terlihat(self.babinsa2, giat))
+        giat = self.giat()
+        self.assertEqual((giat.jenis, giat.instansi_id), ('komsos', self.koramil))
+        for sebutan, user in self.atasan.items():
+            self.assertTrue(self.terlihat(user, giat), sebutan)
+        for sebutan, user in self.luar_jalur.items():
+            self.assertFalse(self.terlihat(user, giat), sebutan)
+        self.assertFalse(self.terlihat(self.babinsa2, giat))
 
     def test_jalur_polri_dan_tni_terpisah(self):
         komsos = self.giat()
@@ -68,7 +67,7 @@ class TestJenjang(KasusPendataan):
         for user in (self.posko, self.admin):
             self.assertTrue(self.terlihat(user, komsos) and self.terlihat(user, sambang), user.login)
 
-    def test_rahasia_tertutup_bagi_instansi_peserta_di_kedua_arah(self):
+    def test_peserta_lintas_jalur_melihat_di_kedua_arah(self):
         kasus = (
             (self.babinsa, self.polsek, self.petugas, (self.operator, self.pimpinan)),
             (self.petugas, self.koramil, self.babinsa,
@@ -80,25 +79,24 @@ class TestJenjang(KasusPendataan):
                 peserta_user_ids=[Command.link(akun.id)]))
             for user in atasan_peserta + (akun,):
                 self.assertTrue(self.terlihat(user, giat), user.login)
-            self.ubah(self.posko, giat, {'klasifikasi': 'rahasia'})
-            # Perubahan klasifikasi langsung mencabut akses peserta
+                with self.assertRaises(AccessError, msg=user.login):
+                    self.ubah(user, giat, {'uraian': 'Diubah peserta'})
+            # Peserta yang dicabut langsung kehilangan akses
+            self.ubah(pembuat, giat, {'peserta_instansi_ids': [Command.clear()],
+                                      'peserta_user_ids': [Command.clear()]})
             for user in atasan_peserta + (akun,):
                 self.assertFalse(self.terlihat(user, giat), user.login)
-            self.assertTrue(self.terlihat(pembuat, giat))
 
     def test_hak_ubah_di_jalur_tni(self):
         giat = self.giat()
         self.ubah(self.babinsa, giat, {'uraian': 'Diperbaiki Babinsa'})
-        for sebutan in ('operator kodim', 'operator korem', 'pimpinan korem'):
+        for sebutan, user in self.atasan.items():
             with self.assertRaises(AccessError, msg=sebutan):
-                self.ubah(self.atasan[sebutan], giat, {'uraian': 'Diubah atasan'})
-        for sebutan, nilai in (('operator koramil', 'rahasia'), ('operator korem', 'biasa')):
-            self.ubah(self.atasan[sebutan], giat, {'klasifikasi': nilai})
-            self.assertEqual(giat.klasifikasi, nilai, sebutan)
-        for user in (self.babinsa, self.atasan['pimpinan korem'],
-                     self.luar_jalur['operator kodim lain'], self.operator):
+                self.ubah(user, giat, {'uraian': 'Diubah atasan'})
+        for user in (self.posko, self.operator):
             with self.assertRaises(AccessError, msg=user.login):
-                self.ubah(user, giat, {'klasifikasi': 'rahasia'})
+                self.ubah(user, giat, {'uraian': 'Diubah pihak lain'})
+        self.assertEqual(giat.uraian, 'Diperbaiki Babinsa')
 
     def test_foto_babinsa_terlihat_atasan(self):
         giat = self.giat()

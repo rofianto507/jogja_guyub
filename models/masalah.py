@@ -7,8 +7,7 @@ Identitas warga pelapor sengaja tidak disimpan.
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-from .sambang import KLASIFIKASI
-
+KLASIFIKASI = [('biasa', 'Biasa'), ('rahasia', 'Rahasia')]
 STATUS = [
     ('baru', 'Baru'),
     ('terverifikasi', 'Terverifikasi'),
@@ -119,19 +118,12 @@ class Masalah(models.Model):
                 # Diisi eksplisit agar nilai default_* dari context tidak dipakai
                 vals.update(state='baru', instansi_utama_id=False)
             vals['name'] = self.env['ir.sequence'].sudo().next_by_code('guyub.masalah')
-        records = super().create(vals_list)
-        records._guyub_ikuti_klasifikasi_giat()
-        return records
+        return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
             self._guyub_cek_tulis(vals)
-        sambang_lama = {rec.id: rec.sudo().sambang_id for rec in self} if 'sambang_id' in vals else None
-        hasil = super().write(vals)
-        if sambang_lama is not None:
-            self.filtered(lambda rec: rec.sudo().sambang_id != sambang_lama[rec.id]) \
-                ._guyub_ikuti_klasifikasi_giat()
-        return hasil
+        return super().write(vals)
 
     def _guyub_cek_tulis(self, vals):
         def berubah(kolom):
@@ -148,12 +140,6 @@ class Masalah(models.Model):
         isi = set(vals) - {'klasifikasi', 'active', 'state', 'instansi_utama_id', 'name'}
         if isi and any(rec.petugas_id.id != self.env.uid or rec.state != 'baru' for rec in self):
             raise AccessError('Isi permasalahan hanya bisa diubah pembuatnya selama berstatus Baru.')
-
-    def _guyub_ikuti_klasifikasi_giat(self):
-        """Permasalahan dari giat Rahasia otomatis Rahasia."""
-        self.sudo().filtered(
-            lambda rec: rec.sambang_id.klasifikasi == 'rahasia' and rec.klasifikasi != 'rahasia'
-        ).klasifikasi = 'rahasia'
 
 
 class Penugasan(models.Model):
