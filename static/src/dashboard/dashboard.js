@@ -319,6 +319,28 @@ export class GuyubDashboard extends Component {
         }
     }
 
+    get filterAktif() {
+        const pilihan = this.state.pilihan;
+        if (!pilihan) {
+            return [];
+        }
+        const nama = (daftar, nilai) => {
+            const cocok = daftar.find((satu) => satu[0] === nilai);
+            return cocok ? cocok[1] : "";
+        };
+        const aktif = [];
+        if (this.state.periode !== "semua") {
+            aktif.push({ kode: "periode", ikon: "fa-calendar", teks: nama(pilihan.periode, this.state.periode) });
+        }
+        if (this.state.pilar) {
+            aktif.push({ kode: "pilar", ikon: "fa-users", teks: nama(pilihan.pilar, this.state.pilar) });
+        }
+        if (this.state.kategori) {
+            aktif.push({ kode: "kategori", ikon: "fa-tag", teks: nama(pilihan.kategori, this.state.kategori) });
+        }
+        return aktif;
+    }
+
     // Grafik
 
     buatGrafik() {

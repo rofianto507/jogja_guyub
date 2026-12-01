@@ -9,31 +9,51 @@
     color: #1f2933;
 }
 
+/* Odoo memasang overflow: hidden pada wadah aksi dengan selektor yang lebih kuat, dan
+   menyembunyikan scrollbar di layar lebar. Tanpa aturan ini dashboard tidak bisa digulir. */
+.o_action_manager > .o_action.guyub-dashboard {
+    overflow: hidden auto !important;
+    scrollbar-width: thin !important;
+}
+
 /* Wadah aksi Odoo memakai flex vertikal; tanpa ini bagian-bagiannya menyusut dan saling menutupi */
 .guyub-dashboard > * {
     flex: 0 0 auto;
 }
 
+/* Bilah filter: menempel di atas saat halaman digulir */
 .guyub-dashboard .guyub-kepala {
+    position: sticky;
+    top: -16px;
+    z-index: 50;
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 14px;
+    flex-direction: column;
+    gap: 6px;
+    margin: -16px -20px 14px;
+    padding: 12px 20px 10px;
+    border-bottom: 1px solid #dbe3e9;
+    background: #fff;
 }
 
-.guyub-dashboard h1 {
-    margin: 0 0 2px;
-    font-size: 22px;
-    color: var(--guyub-biru);
+.guyub-dashboard .guyub-baris-atas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
 }
 
 .guyub-dashboard .guyub-jejak {
     display: flex;
+    flex: 0 0 auto;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
+    font-size: 14px;
+}
+
+.guyub-dashboard .guyub-jejak > .fa-map {
+    font-size: 12px;
+    color: var(--guyub-toska);
 }
 
 .guyub-dashboard .guyub-jejak button {
@@ -41,38 +61,77 @@
     border: 0;
     background: none;
     color: var(--guyub-toska);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .guyub-dashboard .guyub-jejak button:disabled {
-    color: #52606d;
+    color: var(--guyub-biru);
 }
 
 .guyub-dashboard .guyub-pemisah {
-    color: #9aa5b1;
+    font-size: 8px;
+    opacity: 0.6;
 }
 
 .guyub-dashboard .guyub-filter {
     display: flex;
+    flex: 1 1 480px;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
 }
 
-.guyub-dashboard .guyub-filter label {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    font-size: 11px;
-    color: #52606d;
+.guyub-dashboard .guyub-filter > .fa-filter {
+    font-size: 12px;
+    color: #829ab1;
 }
 
 .guyub-dashboard .guyub-filter select {
-    min-width: 170px;
-    padding: 6px 8px;
-    border: 1px solid #cbd2d9;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 13px;
+    max-width: 180px;
+    padding: 4px 10px;
+    border: 1px solid #cfd9e0;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #1f2933;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.guyub-dashboard .guyub-filter select:hover,
+.guyub-dashboard .guyub-filter select:focus {
+    border-color: var(--guyub-toska);
+    box-shadow: 0 0 0 2px rgba(31, 138, 138, 0.18);
+}
+
+.guyub-dashboard .guyub-filter select:disabled {
+    border-color: #cfd9e0;
+    box-shadow: none;
+    cursor: default;
+    opacity: 0.6;
+}
+
+.guyub-dashboard .guyub-ringkasan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.guyub-dashboard .guyub-keping {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: #e3f2f0;
+    color: #0e5e5e;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 .guyub-dashboard .guyub-gagal {
@@ -360,10 +419,24 @@
         padding: 12px;
     }
 
-    .guyub-dashboard .guyub-filter,
-    .guyub-dashboard .guyub-filter label,
+    /* Di ponsel bilah tidak menempel agar tidak menghabiskan layar */
+    .guyub-dashboard .guyub-kepala {
+        position: static;
+        margin: -12px -12px 12px;
+        padding: 10px 12px;
+    }
+
+    .guyub-dashboard .guyub-filter {
+        flex-basis: 100%;
+    }
+
+    .guyub-dashboard .guyub-filter > .fa-filter {
+        display: none;
+    }
+
     .guyub-dashboard .guyub-filter select {
-        width: 100%;
+        flex: 1 1 calc(50% - 6px);
+        max-width: none;
     }
 
     .guyub-dashboard .guyub-peta.leaflet-container {

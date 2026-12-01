@@ -3,55 +3,53 @@
     <t t-name="jogja_guyub.Dashboard">
         <div class="o_action guyub-dashboard" t-ref="akar">
             <header class="guyub-kepala">
-                <div>
-                    <h1>Dashboard</h1>
-                    <nav class="guyub-jejak">
+                <div class="guyub-baris-atas">
+                    <nav class="guyub-jejak" aria-label="Wilayah">
+                        <i class="fa fa-map" aria-hidden="true"/>
                         <t t-foreach="state.jejak" t-as="tahap" t-key="tahap_index">
-                            <span t-if="tahap_index" class="guyub-pemisah">/</span>
+                            <i t-if="tahap_index" class="fa fa-chevron-right guyub-pemisah" aria-hidden="true"/>
                             <button type="button" t-att-disabled="tahap_last"
                                     t-on-click="() => this.kembaliKe(tahap_index)"
                                     t-esc="tahap.nama"/>
                         </t>
                     </nav>
-                </div>
-                <div class="guyub-filter" t-if="state.pilihan">
-                    <label>
-                        <span>Periode</span>
-                        <select t-on-change="(ev) => this.ubahFilter('periode', ev)">
+                    <div class="guyub-filter" t-if="state.pilihan">
+                        <i class="fa fa-filter" aria-hidden="true"/>
+                        <select aria-label="Periode" title="Periode"
+                                t-on-change="(ev) => this.ubahFilter('periode', ev)">
                             <option t-foreach="state.pilihan.periode" t-as="p" t-key="p[0]"
                                     t-att-value="p[0]" t-att-selected="p[0] === state.periode"
                                     t-esc="p[1]"/>
                         </select>
-                    </label>
-                    <label>
-                        <span>Wilayah</span>
-                        <select t-on-change="pilihWilayah"
+                        <select aria-label="Wilayah" title="Wilayah" t-on-change="pilihWilayah"
                                 t-att-disabled="!state.data || tempat.tingkat === 'desa'">
-                            <option value="">Pilih wilayah di bawahnya</option>
+                            <option value="">Pilih Wilayah</option>
                             <t t-if="state.data">
                                 <option t-foreach="state.data.anak" t-as="a" t-key="a.id"
                                         t-att-value="a.id" t-esc="a.nama"/>
                             </t>
                         </select>
-                    </label>
-                    <label>
-                        <span>Pilar</span>
-                        <select t-on-change="(ev) => this.ubahFilter('pilar', ev)">
+                        <select aria-label="Pilar" title="Pilar"
+                                t-on-change="(ev) => this.ubahFilter('pilar', ev)">
                             <option value="">Semua Pilar</option>
                             <option t-foreach="state.pilihan.pilar" t-as="p" t-key="p[0]"
                                     t-att-value="p[0]" t-att-selected="p[0] === state.pilar"
                                     t-esc="p[1]"/>
                         </select>
-                    </label>
-                    <label>
-                        <span>Kategori Masalah</span>
-                        <select t-on-change="(ev) => this.ubahFilter('kategori', ev)">
+                        <select aria-label="Kategori Masalah" title="Kategori Masalah"
+                                t-on-change="(ev) => this.ubahFilter('kategori', ev)">
                             <option value="0">Semua Kategori</option>
                             <option t-foreach="state.pilihan.kategori" t-as="k" t-key="k[0]"
                                     t-att-value="k[0]" t-att-selected="k[0] === state.kategori"
                                     t-esc="k[1]"/>
                         </select>
-                    </label>
+                    </div>
+                </div>
+                <div class="guyub-ringkasan" t-if="filterAktif.length">
+                    <span t-foreach="filterAktif" t-as="f" t-key="f.kode" class="guyub-keping">
+                        <i t-attf-class="fa {{ f.ikon }}" aria-hidden="true"/>
+                        <t t-esc="f.teks"/>
+                    </span>
                 </div>
             </header>
 
