@@ -13,6 +13,10 @@ import { GRAFIK } from "./dashboard_grafik";
 const LEAFLET_JS = "/jogja_guyub/static/lib/leaflet/leaflet.js";
 const LEAFLET_CSS = "/jogja_guyub/static/lib/leaflet/leaflet.css";
 const ECHARTS_JS = "/jogja_guyub/static/lib/echarts/echarts.min.js";
+// Peta dasar diambil browser dari server OpenStreetMap (perlu internet). Tidak ada data
+// Guyub dalam permintaannya. Tanpa internet, wilayah berwarna tetap tampil.
+const UBIN = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATRIBUSI_UBIN = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
 // Kewajiban lisensi sumber batas wilayah
 const ATRIBUSI = "Batas wilayah: BPS via OCHA/HDX (CC BY-IGO)";
 const WARNA = ["#cdeae5", "#93d2c8", "#4fb3a9", "#1f8a8a", "#12557a"];
@@ -83,8 +87,12 @@ export class GuyubDashboard extends Component {
             scrollWheelZoom: false,
             attributionControl: false,
         });
-        L.control.attribution({ prefix: false }).addAttribution(ATRIBUSI).addTo(this.peta);
+        L.control.attribution({ prefix: false })
+            .addAttribution(ATRIBUSI_UBIN)
+            .addAttribution(ATRIBUSI)
+            .addTo(this.peta);
         this.peta.setView([-7.88, 110.42], 10);
+        L.tileLayer(UBIN, { maxZoom: 19 }).addTo(this.peta);
         this.pengamat = new ResizeObserver(() => this.paskan());
         this.pengamat.observe(this.petaRef.el);
     }
@@ -242,9 +250,11 @@ export class GuyubDashboard extends Component {
     }
 
     gaya(fitur) {
+        const angka = this.nilai(fitur.properties.id);
         return {
-            fillColor: this.warna(this.nilai(fitur.properties.id)),
-            fillOpacity: 0.92,
+            fillColor: this.warna(angka),
+            // Tembus pandang agar peta dasar terbaca; wilayah tanpa angka dibuat lebih tipis
+            fillOpacity: angka ? 0.72 : 0.4,
             ...GARIS,
         };
     }
