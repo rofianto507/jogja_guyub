@@ -60,7 +60,8 @@
                 <button type="button" class="btn btn-secondary" t-on-click="muat">Coba Lagi</button>
             </div>
 
-            <section class="guyub-kartu" t-att-class="{ 'guyub-redup': state.memuat }">
+            <section t-attf-class="guyub-kartu guyub-kartu-{{ state.pilihan and state.pilihan.boleh_poliran ? 10 : 6 }}"
+                     t-att-class="{ 'guyub-redup': state.memuat }">
                 <t t-if="state.data">
                     <article t-foreach="kartu" t-as="satu" t-key="satu.kode">
                         <h2 t-esc="satu.judul"/>

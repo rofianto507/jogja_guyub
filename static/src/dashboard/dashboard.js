@@ -327,10 +327,13 @@ export class GuyubDashboard extends Component {
                 { kode: "pencari", judul: "Masyarakat Terdata POLIRAN", nilai: a.pencari,
                   rinci: a.pencari_terverifikasi + " diverifikasi, " + a.pencari_baru + " baru" },
                 { kode: "peserta", judul: "Peserta Pelatihan", nilai: a.peserta, rinci: "Orang terdaftar" },
-                { kode: "terserap", judul: "Terserap Kerja", nilai: a.terserap,
-                  rinci: a.kebutuhan + " posisi masih dibutuhkan" }
+                { kode: "terserap", judul: "Terserap Kerja", nilai: a.terserap, rinci: "Orang berstatus diterima" },
+                { kode: "kebutuhan", judul: "Posisi Kerja Dibutuhkan", nilai: a.kebutuhan,
+                  rinci: "Sisa posisi yang masih dibuka" }
             );
         }
+        // Jumlahnya selalu genap (10 untuk yang berhak melihat POLIRAN, 6 untuk lainnya)
+        // agar baris kartu terisi penuh di tiap lebar layar; lihat dashboard.css
         return kartu;
     }
 
