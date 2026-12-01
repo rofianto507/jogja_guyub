@@ -19,3 +19,4 @@ from . import penyaluran
 from . import poliran_tampilan
 from . import rekap_keahlian
 from . import demo_cerita_poliran
+from . import dashboard

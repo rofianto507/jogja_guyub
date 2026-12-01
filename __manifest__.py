@@ -1,6 +1,6 @@
 {
     'name': 'Guyub',
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.10.0',
     'summary': 'Kolaborasi Polri, TNI, Pemerintah Daerah, dan masyarakat D.I. Yogyakarta',
     'description': """
 Guyub - Satu Data, Satu Gerak, Bersama Menjaga Yogyakarta.
@@ -16,6 +16,7 @@ Tahap D2: alur verifikasi, disposisi, penanganan, dan evaluasi permasalahan.
 Tahap D3: tampilan permasalahan, Tugas Saya, dan data demo permasalahan.
 Tahap C1: data, hak akses, dan alur pelatihan serta penyaluran tenaga kerja.
 Tahap C2: tampilan pelatihan, pencarian kandidat, rekap kekurangan keahlian, dan data demo.
+Tahap E1: perhitungan indikator dashboard pimpinan.
 Hanya mencakup giat dan permasalahan umum; perkara rahasia tidak dicatat di sistem ini.
 """,
     'category': 'Tools',
