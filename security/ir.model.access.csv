@@ -39,7 +39,7 @@ access_guyub_keahlian_admin,guyub.keahlian admin,model_guyub_keahlian,jogja_guyu
 access_guyub_masalah_petugas,guyub.masalah petugas,model_guyub_masalah,jogja_guyub.group_petugas,1,1,1,0
 access_guyub_masalah_operator,guyub.masalah operator,model_guyub_masalah,jogja_guyub.group_operator,1,1,1,0
 access_guyub_masalah_pimpinan,guyub.masalah pimpinan,model_guyub_masalah,jogja_guyub.group_pimpinan,1,0,0,0
-access_guyub_masalah_posko,guyub.masalah posko,model_guyub_masalah,jogja_guyub.group_posko,1,1,0,0
+access_guyub_masalah_posko,guyub.masalah posko,model_guyub_masalah,jogja_guyub.group_posko,1,0,0,0
 access_guyub_masalah_admin,guyub.masalah admin,model_guyub_masalah,jogja_guyub.group_admin,1,1,0,0
 access_guyub_penugasan_petugas,guyub.penugasan petugas,model_guyub_penugasan,jogja_guyub.group_petugas,1,0,0,0
 access_guyub_penugasan_operator,guyub.penugasan operator,model_guyub_penugasan,jogja_guyub.group_operator,1,0,0,0

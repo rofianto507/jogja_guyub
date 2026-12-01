@@ -116,20 +116,8 @@ class TestMasalahData(KasusMasalah):
         with self.assertRaises(AccessError):
             self.ubah(self.operator, milik_operator, {'uraian': 'Sesudah diverifikasi'})
 
-    def test_perubahan_klasifikasi(self):
-        masalah = self.masalah()
-        self.tugaskan(masalah, self.dinas)
-        for user in (self.petugas, self.petugas2, self.pimpinan, self.operator_lain,
-                     self.operator_dinas, self.operator_tni):
-            with self.assertRaises(AccessError, msg=user.login):
-                self.ubah(user, masalah, {'klasifikasi': 'rahasia'})
-        for user, nilai in ((self.operator, 'rahasia'), (self.posko, 'biasa'),
-                            (self.admin, 'rahasia')):
-            self.ubah(user, masalah, {'klasifikasi': nilai})
-            self.assertEqual(masalah.klasifikasi, nilai, user.login)
-        # Verifikator tetap bisa mengubah klasifikasi sesudah status berjalan
-        masalah.state = 'ditangani'
-        self.ubah(self.operator, masalah, {'klasifikasi': 'biasa'})
+    def test_tidak_ada_klasifikasi_rahasia(self):
+        self.assertNotIn('klasifikasi', self.env['guyub.masalah']._fields)
 
     def test_arsip_hanya_admin_dan_tidak_bisa_dihapus(self):
         masalah = self.masalah()
@@ -145,7 +133,7 @@ class TestMasalahData(KasusMasalah):
     def test_tautan_giat(self):
         giat = self.baru(self.petugas, 'guyub.sambang', self.nilai_sambang())
         masalah = self.masalah(asal='giat', sambang_id=giat.id)
-        self.assertEqual(masalah.klasifikasi, 'biasa')
+        self.assertEqual(masalah.sambang_id, giat)
         with self.assertRaises(AccessError):
             self.masalah(self.petugas2, asal='giat', sambang_id=giat.id)
         with self.assertRaises(AccessError), self.cr.savepoint():
@@ -169,16 +157,15 @@ class TestMasalahData(KasusMasalah):
 class TestMasalahAkses(KasusMasalah):
 
     def test_sebelum_ditugaskan(self):
-        for klasifikasi in ('biasa', 'rahasia'):
-            masalah = self.masalah(klasifikasi=klasifikasi)
-            self.cek_terlihat(
-                masalah, ya=(self.petugas, self.operator, self.pimpinan, self.posko, self.admin),
-                tidak=(self.petugas2, self.operator_lain, self.babinsa, self.operator_tni,
-                       self.pimpinan_tni, self.operator_dinas, self.staf_dinas))
+        masalah = self.masalah()
+        self.cek_terlihat(
+            masalah, ya=(self.petugas, self.operator, self.pimpinan, self.posko, self.admin),
+            tidak=(self.petugas2, self.operator_lain, self.babinsa, self.operator_tni,
+                   self.pimpinan_tni, self.operator_dinas, self.staf_dinas))
         with self.assertRaises(AccessError):
             self.terlihat(self.poliran, masalah)
 
-    def test_penugasan_lintas_pilar_biasa(self):
+    def test_penugasan_lintas_pilar(self):
         masalah = self.masalah()
         self.tugaskan(masalah, self.dinas)
         self.tugaskan(masalah, self.koramil, 'pendukung')
@@ -188,19 +175,20 @@ class TestMasalahAkses(KasusMasalah):
             # Petugas hanya melihat tugas instansinya sendiri, bukan instansi bawahan atau atasan
             tidak=(self.staf_seksi, self.petugas_tni, self.petugas2, self.operator_lain))
 
-    def test_penugasan_rahasia(self):
-        masalah = self.masalah(klasifikasi='rahasia')
-        self.tugaskan(masalah, self.dinas, petugas=self.staf_dinas)
-        self.tugaskan(masalah, self.koramil, 'pendukung')
-        self.cek_terlihat(
-            masalah, ya=(self.staf_dinas, self.operator_dinas, self.pimpinan_dinas,
-                         self.operator_tni, self.pimpinan_tni),
-            tidak=(self.staf_dinas2, self.staf_seksi, self.babinsa, self.petugas2))
-
     def test_akun_ditunjuk_dari_instansi_bawahan(self):
-        masalah = self.masalah(klasifikasi='rahasia')
+        masalah = self.masalah()
         self.tugaskan(masalah, self.dinas, petugas=self.staf_seksi)
-        self.cek_terlihat(masalah, ya=(self.staf_seksi,), tidak=(self.staf_dinas, self.staf_dinas2))
+        self.cek_terlihat(masalah, ya=(self.staf_seksi, self.staf_dinas))
+
+    def test_akun_ditunjuk_yang_pindah_instansi_kehilangan_akses(self):
+        masalah = self.masalah()
+        tugas = self.tugaskan(masalah, self.dinas, petugas=self.staf_seksi)
+        foto = self.env['guyub.masalah.foto'].create({'masalah_id': masalah.id, 'foto': PNG})
+        for record in (masalah, tugas, foto):
+            self.cek_terlihat(record, ya=(self.staf_seksi,))
+        self.staf_seksi.guyub_instansi_id = self.koramil
+        for record in (masalah, tugas, foto):
+            self.cek_terlihat(record, tidak=(self.staf_seksi,))
 
     def test_penugasan_dibatalkan_mencabut_akses(self):
         masalah = self.masalah()
@@ -220,15 +208,15 @@ class TestMasalahAkses(KasusMasalah):
         self.cek_terlihat(masalah, tidak=(self.staf_dinas, self.operator_dinas))
 
     def test_data_turunan_mengikuti_masalah(self):
-        masalah = self.masalah(klasifikasi='rahasia')
+        masalah = self.masalah()
         tugas = self.tugaskan(masalah, self.dinas, petugas=self.staf_dinas)
         perkembangan = self.env['guyub.perkembangan'].create(
-            {'masalah_id': masalah.id, 'penugasan_id': tugas.id, 'catatan': 'Uji rahasia'})
+            {'masalah_id': masalah.id, 'penugasan_id': tugas.id, 'catatan': 'Uji turunan'})
         foto = self.env['guyub.masalah.foto'].create(
             {'masalah_id': masalah.id, 'perkembangan_id': perkembangan.id, 'foto': PNG})
         boleh = (self.petugas, self.staf_dinas, self.operator, self.operator_dinas, self.posko,
                  self.admin)
-        tidak = (self.petugas2, self.staf_dinas2, self.operator_lain, self.babinsa,
+        tidak = (self.petugas2, self.staf_seksi, self.operator_lain, self.babinsa,
                  self.operator_tni)
         for record in (tugas, perkembangan, foto):
             self.cek_terlihat(record, ya=boleh, tidak=tidak)
@@ -236,14 +224,14 @@ class TestMasalahAkses(KasusMasalah):
             [('res_model', '=', 'guyub.masalah.foto'), ('res_id', '=', foto.id),
              ('res_field', '=', 'foto')])
         self.assertTrue(lampiran)
-        for user in (self.petugas2, self.staf_dinas2):
+        for user in (self.petugas2, self.staf_seksi):
             self.env.invalidate_all()
             with self.assertRaises(AccessError, msg=user.login):
                 lampiran.with_user(user).read(['datas'])
         # Pencarian lewat relasi tidak membocorkan isi turunan
-        for user in (self.petugas2, self.staf_dinas2):
+        for user in (self.petugas2, self.staf_seksi):
             self.assertFalse(self.sebagai(user, 'guyub.masalah').search(
-                [('perkembangan_ids.catatan', '=', 'Uji rahasia')]), user.login)
+                [('perkembangan_ids.catatan', '=', 'Uji turunan')]), user.login)
 
     def test_penugasan_dan_perkembangan_tidak_ditulis_langsung(self):
         masalah = self.masalah()

@@ -1,13 +1,13 @@
 """Pengaduan dan permasalahan beserta penugasan dan catatan perkembangannya.
 
 Status, instansi utama, penugasan, dan perkembangan tidak bisa ditulis langsung oleh
-peran apa pun. Perubahannya hanya lewat metode server yang memeriksa kewenangan.
+peran apa pun. Perubahannya hanya lewat metode di masalah_alur.py yang memeriksa
+kewenangan. Perkara rahasia tidak dicatat di sistem ini.
 Identitas warga pelapor sengaja tidak disimpan.
 """
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-KLASIFIKASI = [('biasa', 'Biasa'), ('rahasia', 'Rahasia')]
 STATUS = [
     ('baru', 'Baru'),
     ('terverifikasi', 'Terverifikasi'),
@@ -61,8 +61,6 @@ class Masalah(models.Model):
     uraian = fields.Text('Uraian', required=True)
     prioritas = fields.Selection([('1_rendah', 'Rendah'), ('2_sedang', 'Sedang'), ('3_tinggi', 'Tinggi')],
                                  string='Prioritas', required=True, default='2_sedang')
-    klasifikasi = fields.Selection(KLASIFIKASI, string='Klasifikasi', required=True,
-                                   default='biasa', index=True)
     state = fields.Selection(STATUS, string='Status', required=True, default='baru', readonly=True,
                              copy=False, index=True)
     instansi_utama_id = fields.Many2one('guyub.instansi', string='Instansi Utama', readonly=True,
@@ -70,7 +68,6 @@ class Masalah(models.Model):
     penugasan_ids = fields.One2many('guyub.penugasan', 'masalah_id', string='Penugasan')
     perkembangan_ids = fields.One2many('guyub.perkembangan', 'masalah_id', string='Perkembangan')
     foto_ids = fields.One2many('guyub.masalah.foto', 'masalah_id', string='Foto')
-    guyub_bisa_klasifikasi = fields.Boolean(compute='_compute_guyub_bisa_klasifikasi')
 
     _asal_giat = models.Constraint(
         "CHECK((asal = 'giat') = (sambang_id IS NOT NULL))",
@@ -85,28 +82,6 @@ class Masalah(models.Model):
             rec.guyub_bisa_ubah = not tersimpan or (
                 tersimpan.petugas_id.id == self.env.uid and tersimpan.state == 'baru'
                 and tersimpan.has_access('write'))
-
-    @api.depends('instansi_id')
-    @api.depends_context('uid')
-    def _compute_guyub_bisa_klasifikasi(self):
-        for rec in self:
-            tersimpan = rec._origin
-            rec.guyub_bisa_klasifikasi = not tersimpan or (
-                tersimpan.has_access('write') and tersimpan._guyub_boleh_ubah_klasifikasi())
-
-    def _guyub_verifikator(self):
-        """Operator instansi pembuat atau atasannya, untuk semua baris."""
-        user = self.env.user
-        if not (user.has_group('jogja_guyub.group_operator') and user.guyub_instansi_id):
-            return False
-        cakupan = self.env['guyub.instansi'].sudo().with_context(active_test=False).search(
-            [('id', 'child_of', user.guyub_instansi_id.id)])
-        return not (self.sudo().instansi_id - cakupan)
-
-    def _guyub_boleh_ubah_klasifikasi(self):
-        user = self.env.user
-        return user.has_group('jogja_guyub.group_posko') \
-            or user.has_group('jogja_guyub.group_admin') or self._guyub_verifikator()
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -134,10 +109,7 @@ class Masalah(models.Model):
         for kolom in DIISI_ALUR + ('name',):
             if kolom in vals and berubah(kolom):
                 raise AccessError('Nomor, status, dan instansi utama tidak bisa ditulis langsung.')
-        if 'klasifikasi' in vals and berubah('klasifikasi') \
-                and not self._guyub_boleh_ubah_klasifikasi():
-            raise AccessError('Klasifikasi hanya bisa diubah oleh verifikator atau Posko.')
-        isi = set(vals) - {'klasifikasi', 'active', 'state', 'instansi_utama_id', 'name'}
+        isi = set(vals) - {'active', 'state', 'instansi_utama_id', 'name'}
         if isi and any(rec.petugas_id.id != self.env.uid or rec.state != 'baru' for rec in self):
             raise AccessError('Isi permasalahan hanya bisa diubah pembuatnya selama berstatus Baru.')
 
@@ -201,8 +173,9 @@ class Perkembangan(models.Model):
     waktu = fields.Datetime('Waktu', required=True, default=fields.Datetime.now)
     user_id = fields.Many2one('res.users', string='Oleh', required=True, ondelete='restrict',
                               default=lambda self: self.env.user)
-    jenis = fields.Selection([('catatan', 'Catatan'), ('status', 'Perubahan Status')], string='Jenis',
-                             required=True, default='catatan')
+    jenis = fields.Selection(
+        [('catatan', 'Catatan'), ('status', 'Perubahan Status'), ('penugasan', 'Penugasan')],
+        string='Jenis', required=True, default='catatan')
     catatan = fields.Text('Catatan')
     state_lama = fields.Selection(STATUS, string='Status Sebelumnya')
     state_baru = fields.Selection(STATUS, string='Status Sesudahnya')

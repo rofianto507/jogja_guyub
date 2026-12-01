@@ -9,3 +9,4 @@ from . import pencari_kerja
 from . import usaha
 from . import menu
 from . import masalah
+from . import masalah_alur

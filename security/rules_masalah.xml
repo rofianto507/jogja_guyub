@@ -10,7 +10,7 @@
         <field name="name">guyub masalah: petugas lihat</field>
         <field name="model_id" ref="model_guyub_masalah"/>
         <field name="groups" eval="[(4, ref('group_petugas'))]"/>
-        <field name="domain_force">['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="domain_force">['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('instansi_id', 'parent_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')]), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -60,7 +60,7 @@
         <field name="name">guyub masalah: operator ubah</field>
         <field name="model_id" ref="model_guyub_masalah"/>
         <field name="groups" eval="[(4, ref('group_operator'))]"/>
-        <field name="domain_force">[('instansi_id', 'child_of', user.guyub_instansi_id.id)] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="domain_force">[('petugas_id', '=', user.id), ('state', '=', 'baru')] if user.guyub_instansi_id else [(0, '=', 1)]</field>
         <field name="perm_read" eval="False"/>
         <field name="perm_write" eval="True"/>
         <field name="perm_create" eval="False"/>
@@ -82,7 +82,7 @@
         <field name="groups" eval="[(4, ref('group_posko'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
-        <field name="perm_write" eval="True"/>
+        <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
     </record>
@@ -102,7 +102,7 @@
         <field name="name">guyub penugasan: petugas lihat</field>
         <field name="model_id" ref="model_guyub_penugasan"/>
         <field name="groups" eval="[(4, ref('group_petugas'))]"/>
-        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('instansi_id', 'parent_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')]), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -154,7 +154,7 @@
         <field name="name">guyub perkembangan: petugas lihat</field>
         <field name="model_id" ref="model_guyub_perkembangan"/>
         <field name="groups" eval="[(4, ref('group_petugas'))]"/>
-        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('instansi_id', 'parent_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')]), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
@@ -206,7 +206,7 @@
         <field name="name">guyub masalah foto: petugas lihat</field>
         <field name="model_id" ref="model_guyub_masalah_foto"/>
         <field name="groups" eval="[(4, ref('group_petugas'))]"/>
-        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('state', '!=', 'dibatalkan')]), '&amp;', ('klasifikasi', '=', 'biasa'), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
+        <field name="domain_force">[('masalah_id', 'any', ['|', '|', ('petugas_id', '=', user.id), ('penugasan_ids', 'any', [('petugas_id', '=', user.id), ('instansi_id', 'parent_of', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')]), ('penugasan_ids', 'any', [('instansi_id', '=', user.guyub_instansi_id.id), ('state', '!=', 'dibatalkan')])])] if user.guyub_instansi_id else [(0, '=', 1)]</field>
         <field name="perm_read" eval="True"/>
         <field name="perm_write" eval="False"/>
         <field name="perm_create" eval="False"/>
