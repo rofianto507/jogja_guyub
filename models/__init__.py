@@ -21,3 +21,4 @@ from . import rekap_keahlian
 from . import demo_cerita_poliran
 from . import dashboard
 from . import demo_cerita_wilayah
+from . import kiriman

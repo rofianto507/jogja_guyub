@@ -104,3 +104,4 @@ access_guyub_rekap_keahlian_baris_pimpinan,rekap.keahlian.baris pimpinan,model_g
 access_guyub_rekap_keahlian_baris_posko,rekap.keahlian.baris posko,model_guyub_rekap_keahlian_baris,jogja_guyub.group_posko,1,1,1,1
 access_guyub_rekap_keahlian_baris_poliran,rekap.keahlian.baris poliran,model_guyub_rekap_keahlian_baris,jogja_guyub.group_poliran,1,1,1,1
 access_guyub_rekap_keahlian_baris_admin,rekap.keahlian.baris admin,model_guyub_rekap_keahlian_baris,jogja_guyub.group_admin,1,1,1,1
+access_guyub_kiriman_admin,guyub.kiriman admin,model_guyub_kiriman,jogja_guyub.group_admin,1,0,0,0
