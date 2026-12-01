@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DATA DEMO: pelatihan dan penyaluran. Seluruh nama dan kejadian REKAAN.
+
+    Odoo memaksa noupdate pada berkas demo, dan <function> yang noupdate dilewati saat
+    upgrade. noupdate="0" di bawah wajib ada. Metodenya aman dipanggil berulang.
+-->
+<odoo>
+    <data noupdate="0">
+        <function model="guyub.kelas.pelatihan" name="_guyub_muat_demo"/>
+    </data>
+</odoo>

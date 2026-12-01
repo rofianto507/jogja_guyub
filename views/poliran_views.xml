@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ─── Lembaga Pelatihan ─── -->
+    <record id="view_guyub_lembaga_list" model="ir.ui.view">
+        <field name="name">guyub.lembaga.pelatihan.list</field>
+        <field name="model">guyub.lembaga.pelatihan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="jenis"/>
+                <field name="desa_id"/>
+                <field name="kontak"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_guyub_lembaga_form" model="ir.ui.view">
+        <field name="name">guyub.lembaga.pelatihan.form</field>
+        <field name="model">guyub.lembaga.pelatihan</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="jenis"/>
+                        <field name="desa_id" options="{'no_create': True}"/>
+                        <field name="kontak"/>
+                        <field name="instansi_terkait_id" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_guyub_lembaga" model="ir.actions.act_window">
+        <field name="name">Lembaga Pelatihan</field>
+        <field name="res_model">guyub.lembaga.pelatihan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ─── Kelas Pelatihan ─── -->
+    <record id="view_guyub_kelas_list" model="ir.ui.view">
+        <field name="name">guyub.kelas.pelatihan.list</field>
+        <field name="model">guyub.kelas.pelatihan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="keahlian_id"/>
+                <field name="lembaga_id"/>
+                <field name="tanggal_mulai"/>
+                <field name="tanggal_selesai"/>
+                <field name="kuota"/>
+                <field name="jumlah_peserta" groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                <field name="state" widget="badge" decoration-info="state == 'dibuka'"
+                       decoration-warning="state == 'berlangsung'"
+                       decoration-success="state == 'selesai'" decoration-muted="state == 'dibatalkan'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_guyub_kelas_form" model="ir.ui.view">
+        <field name="name">guyub.kelas.pelatihan.form</field>
+        <field name="model">guyub.kelas.pelatihan</field>
+        <field name="arch" type="xml">
+            <form duplicate="false">
+                <header>
+                    <button name="action_guyub_cari_peserta" type="object" string="Daftarkan Peserta"
+                            class="btn-primary" invisible="state not in ('dibuka', 'berlangsung') or not id"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <button name="action_mulai" type="object" string="Mulai Kelas"
+                            invisible="state != 'dibuka' or not id"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <button name="action_selesai" type="object" string="Selesaikan Kelas"
+                            invisible="state != 'berlangsung'"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <button name="action_guyub_dialog" type="object" string="Batalkan Kelas"
+                            context="{'guyub_aksi': 'batal_kelas'}"
+                            invisible="state not in ('dibuka', 'berlangsung') or not id"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <field name="state" widget="statusbar" statusbar_visible="dibuka,berlangsung,selesai"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nama kelas"
+                                   readonly="state in ('selesai', 'dibatalkan')"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="lembaga_id" options="{'no_create': True}"
+                                   readonly="state in ('selesai', 'dibatalkan')"/>
+                            <field name="keahlian_id" options="{'no_create': True}"
+                                   readonly="state in ('selesai', 'dibatalkan')"/>
+                            <field name="lokasi" readonly="state in ('selesai', 'dibatalkan')"/>
+                        </group>
+                        <group>
+                            <field name="tanggal_mulai" readonly="state in ('selesai', 'dibatalkan')"/>
+                            <field name="tanggal_selesai" readonly="state in ('selesai', 'dibatalkan')"/>
+                            <field name="kuota" readonly="state in ('selesai', 'dibatalkan')"/>
+                            <field name="jumlah_peserta" groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                            <field name="alasan_batal" invisible="not alasan_batal"/>
+                        </group>
+                    </group>
+                    <notebook groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                        <page string="Peserta" name="peserta">
+                            <field name="peserta_ids" groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="pencari_id"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'lulus'"
+                                           decoration-muted="state == 'batal'"/>
+                                    <field name="alasan"/>
+                                    <field name="status_kelas" column_invisible="1"/>
+                                    <button name="action_lulus" type="object" string="Lulus" class="btn-link"
+                                            invisible="state != 'terdaftar' or status_kelas != 'berlangsung'"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                    <button name="action_guyub_dialog" type="object" string="Tidak Lulus"
+                                            class="btn-link" context="{'guyub_aksi': 'tidak_lulus'}"
+                                            invisible="state != 'terdaftar' or status_kelas != 'berlangsung'"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                    <button name="action_guyub_dialog" type="object" string="Batalkan"
+                                            class="btn-link" context="{'guyub_aksi': 'batal_peserta'}"
+                                            invisible="state != 'terdaftar' or status_kelas not in ('dibuka', 'berlangsung')"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_guyub_kelas_search" model="ir.ui.view">
+        <field name="name">guyub.kelas.pelatihan.search</field>
+        <field name="model">guyub.kelas.pelatihan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="keahlian_id"/>
+                <field name="lembaga_id"/>
+                <filter name="jalan" string="Dibuka/Berlangsung"
+                        domain="[('state', 'in', ('dibuka', 'berlangsung'))]"/>
+                <filter name="selesai" string="Selesai" domain="[('state', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="arsip" string="Diarsipkan" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="per_keahlian" string="Keahlian" context="{'group_by': 'keahlian_id'}"/>
+                    <filter name="per_status" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_guyub_kelas" model="ir.actions.act_window">
+        <field name="name">Kelas Pelatihan</field>
+        <field name="res_model">guyub.kelas.pelatihan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ─── Dialog tindakan ─── -->
+    <record id="view_guyub_poliran_aksi_form" model="ir.ui.view">
+        <field name="name">guyub.poliran.aksi.form</field>
+        <field name="model">guyub.poliran.aksi</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="aksi" invisible="1"/>
+                <field name="label_teks" invisible="1"/>
+                <field name="teks_wajib" invisible="1"/>
+                <group>
+                    <field name="kelas_id" invisible="not kelas_id" options="{'no_open': True}"/>
+                    <field name="peserta_id" invisible="not peserta_id" options="{'no_open': True}"/>
+                    <field name="penyaluran_id" invisible="not penyaluran_id" options="{'no_open': True}"/>
+                </group>
+                <div><strong><field name="label_teks" readonly="1"/></strong></div>
+                <field name="teks" required="teks_wajib" placeholder="Tulis di sini"/>
+                <footer>
+                    <button name="action_jalankan" type="object" string="Simpan" class="btn-primary"/>
+                    <button special="cancel" string="Batal"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Pencarian kandidat ─── -->
+    <record id="view_guyub_kandidat_form" model="ir.ui.view">
+        <field name="name">guyub.kandidat.form</field>
+        <field name="model">guyub.kandidat</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="kebutuhan_id" invisible="not kebutuhan_id" options="{'no_open': True}"/>
+                    <field name="kelas_id" invisible="not kelas_id" options="{'no_open': True}"/>
+                </group>
+                <field name="baris_ids">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="pilih"/>
+                        <field name="pencari_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                        <field name="kedekatan" readonly="1"/>
+                        <field name="desa_id"/>
+                        <field name="usia"/>
+                        <field name="pendidikan"/>
+                        <field name="keahlian_ids" widget="many2many_tags"/>
+                    </list>
+                </field>
+                <group invisible="not kelas_id">
+                    <field name="lain_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_pilih" type="object" string="Daftarkan Terpilih"
+                            class="btn-primary" invisible="not kelas_id"/>
+                    <button name="action_pilih" type="object" string="Usulkan Terpilih"
+                            class="btn-primary" invisible="not kebutuhan_id"/>
+                    <button special="cancel" string="Tutup"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Rekap kekurangan keahlian ─── -->
+    <record id="view_guyub_rekap_form" model="ir.ui.view">
+        <field name="name">guyub.rekap.keahlian.form</field>
+        <field name="model">guyub.rekap.keahlian</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_tampilkan" type="object" string="Tampilkan" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <field name="sudah_dihitung" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="tingkat"/>
+                            <field name="kabupaten_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="tingkat != 'kabupaten'" required="tingkat == 'kabupaten'"/>
+                            <field name="kecamatan_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="tingkat != 'kecamatan'" required="tingkat == 'kecamatan'"/>
+                            <field name="desa_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="tingkat != 'desa'" required="tingkat == 'desa'"/>
+                        </group>
+                        <group invisible="not sudah_dihitung">
+                            <field name="jumlah_peserta"/>
+                            <field name="jumlah_terserap"/>
+                        </group>
+                    </group>
+                    <field name="baris_ids" invisible="not sudah_dihitung">
+                        <list create="false" delete="false" edit="false"
+                              decoration-danger="kekurangan &gt; 0">
+                            <field name="keahlian_id" options="{'no_open': True}"/>
+                            <field name="dibutuhkan"/>
+                            <field name="tersedia"/>
+                            <field name="dilatih"/>
+                            <field name="kekurangan"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_guyub_rekap" model="ir.actions.act_window">
+        <field name="name">Kekurangan Keahlian</field>
+        <field name="res_model">guyub.rekap.keahlian</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

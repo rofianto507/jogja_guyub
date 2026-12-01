@@ -16,3 +16,6 @@ from . import demo_cerita
 from . import poliran_dasar
 from . import pelatihan
 from . import penyaluran
+from . import poliran_tampilan
+from . import rekap_keahlian
+from . import demo_cerita_poliran

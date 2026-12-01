@@ -6,4 +6,5 @@ from . import test_masalah
 from . import test_alur
 from . import test_masalah_tampilan
 from . import test_poliran
+from . import test_poliran_tampilan
 from . import test_berdampingan

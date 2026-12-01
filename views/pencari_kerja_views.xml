@@ -70,6 +70,29 @@
                             <field name="tanggal_verifikasi" invisible="not verifikator_id"/>
                         </group>
                     </group>
+                    <notebook groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                        <page string="Pelatihan" name="pelatihan">
+                            <field name="peserta_ids">
+                                <list create="false" delete="false" edit="false" no_open="1">
+                                    <field name="kelas_id"/>
+                                    <field name="keahlian_id"/>
+                                    <field name="status_kelas"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Penyaluran" name="penyaluran">
+                            <field name="penyaluran_ids">
+                                <list create="false" delete="false" edit="false" no_open="1">
+                                    <field name="usaha_id"/>
+                                    <field name="kebutuhan_id"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="tanggal_putus"/>
+                                    <field name="alasan"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                     <notebook groups="jogja_guyub.group_poliran,jogja_guyub.group_admin">
                         <page string="Data Serupa" name="serupa" invisible="not mungkin_ganda">
                             <field name="mungkin_ganda" invisible="1"/>

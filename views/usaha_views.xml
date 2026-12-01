@@ -124,6 +124,16 @@
         <field name="model">guyub.kebutuhan.kerja</field>
         <field name="arch" type="xml">
             <form duplicate="false">
+                <header>
+                    <button name="action_guyub_cari_kandidat" type="object" string="Cari Kandidat"
+                            class="btn-primary" invisible="state != 'dibuka' or not id"
+                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                    <button name="action_guyub_tutup" type="object" string="Tutup Kebutuhan"
+                            invisible="state == 'ditutup' or not id or not guyub_bisa_ubah"/>
+                    <button name="action_guyub_buka_kembali" type="object" string="Buka Kembali"
+                            invisible="state != 'ditutup' or not guyub_bisa_ubah"/>
+                    <field name="state" widget="statusbar" statusbar_visible="dibuka,terpenuhi"/>
+                </header>
                 <sheet>
                     <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/>
@@ -134,7 +144,6 @@
                             <field name="desa_id"/>
                             <field name="posisi" readonly="not guyub_bisa_ubah"/>
                             <field name="jumlah" readonly="not guyub_bisa_ubah"/>
-                            <field name="state" readonly="not guyub_bisa_ubah"/>
                         </group>
                         <group>
                             <field name="keahlian_ids" widget="many2many_tags"
@@ -149,6 +158,32 @@
                         <field name="petugas_id" readonly="1"/>
                         <field name="instansi_id" readonly="1"/>
                     </group>
+                    <notebook groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                        <page string="Penyaluran" name="penyaluran">
+                            <field name="penyaluran_ids" groups="jogja_guyub.group_petugas,jogja_guyub.group_operator,jogja_guyub.group_poliran,jogja_guyub.group_admin">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="pencari_id"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'diterima'"
+                                           decoration-muted="state in ('tidak_diterima', 'dibatalkan')"/>
+                                    <field name="tanggal_usul"/>
+                                    <field name="tanggal_putus"/>
+                                    <field name="alasan"/>
+                                    <button name="action_terima" type="object" string="Diterima" class="btn-link"
+                                            invisible="state != 'diusulkan'"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                    <button name="action_guyub_dialog" type="object" string="Tidak Diterima"
+                                            class="btn-link" context="{'guyub_aksi': 'tidak_diterima'}"
+                                            invisible="state != 'diusulkan'"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                    <button name="action_guyub_dialog" type="object" string="Batalkan"
+                                            class="btn-link" context="{'guyub_aksi': 'batal_salur'}"
+                                            invisible="state not in ('diusulkan', 'diterima')"
+                                            groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

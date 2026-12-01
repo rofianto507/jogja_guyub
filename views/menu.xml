@@ -21,6 +21,12 @@
               action="action_guyub_usaha" sequence="20"/>
     <menuitem id="menu_guyub_kebutuhan" name="Kebutuhan Tenaga Kerja" parent="menu_guyub_poliran"
               action="action_guyub_kebutuhan" sequence="30"/>
+    <menuitem id="menu_guyub_lembaga" name="Lembaga Pelatihan" parent="menu_guyub_poliran"
+              action="action_guyub_lembaga" sequence="40"/>
+    <menuitem id="menu_guyub_kelas" name="Kelas Pelatihan" parent="menu_guyub_poliran"
+              action="action_guyub_kelas" sequence="50"/>
+    <menuitem id="menu_guyub_rekap" name="Kekurangan Keahlian" parent="menu_guyub_poliran"
+              action="action_guyub_rekap" sequence="60"/>
     <menuitem id="menu_guyub_keahlian" name="Keahlian" parent="menu_guyub_poliran"
               action="action_guyub_keahlian" sequence="90"
               groups="jogja_guyub.group_poliran,jogja_guyub.group_admin"/>
