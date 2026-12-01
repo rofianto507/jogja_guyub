@@ -184,7 +184,9 @@ class Lapangan(http.Controller):
             hasil = {
                 'csrf': request.csrf_token(),
                 'pengguna': {'nama': user.name, 'instansi': instansi.display_name,
-                             'pilar': instansi.pilar},
+                             'pilar': instansi.pilar, 'pilar_nama': label(instansi, 'pilar'),
+                             'peran': 'Operator' if user.has_group('jogja_guyub.group_operator')
+                             else 'Petugas Lapangan'},
                 'poliran': polri,
                 'giat': {'jenis': 'Sambang' if polri else 'Komsos',
                          'boleh': instansi.pilar in ('POLRI', 'TNI')},

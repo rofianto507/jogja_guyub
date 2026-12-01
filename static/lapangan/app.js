@@ -1,4 +1,4 @@
-// Guyub Lapangan: Beranda dan Tugas.
+// Guyub Lapangan: Beranda, Tugas, dan Profil.
 // - Semua teks dari server dipasang dengan textContent; tidak pernah dibaca sebagai HTML.
 // - Tidak ada data yang disimpan di penyimpanan browser.
 // - Hak akses sepenuhnya ditentukan server; tombol hanya mengikuti penanda kirimannya.
@@ -17,6 +17,10 @@
     // Isian yang belum terkirim; ditanyakan dulu sebelum ditinggalkan
     var adaIsian = false;
     var alamatAktif = "";
+    // Layar daftar terakhir, tujuan tombol kembali dari halaman rincian
+    var asalRincian = "#tugas";
+    // Selama formulir terbuka, tombol kembali berarti batal
+    var batalkanFormulir = null;
 
     function el(id) {
         return document.getElementById(id);
@@ -51,13 +55,23 @@
         }
     }
 
-    function tampilkan(judul, isi, bisaKembali) {
+    function ikon(nama) {
+        return buat("i", { class: "fa " + nama, "aria-hidden": "true" });
+    }
+
+    // sub: halaman rincian atau formulir, tanpa bilah atas dan menu utama
+    function aturKerangka(judul, sub) {
         el("judul").textContent = judul;
-        el("kembali").hidden = !bisaKembali;
+        el("app").className = sub ? "gy-shell gy-sub" : "gy-shell";
+    }
+
+    function tampilkan(judul, isi, sub) {
+        batalkanFormulir = null;
+        aturKerangka(judul, sub);
         var wadah = el("isi");
         wadah.textContent = "";
         tempel(wadah, isi);
-        window.scrollTo(0, 0);
+        wadah.scrollTop = 0;
     }
 
     var jedaPesan = null;
@@ -65,7 +79,7 @@
     function beriTahu(teks, galat) {
         var kotak = el("pesan");
         kotak.textContent = teks;
-        kotak.className = galat ? "pesan galat" : "pesan";
+        kotak.className = galat ? "gy-toast galat" : "gy-toast";
         kotak.hidden = false;
         clearTimeout(jedaPesan);
         jedaPesan = setTimeout(function () {
@@ -124,9 +138,11 @@
 
     function tampilanGagal(galat, ulangi) {
         var aksi = galat.kode === "sesi"
-            ? buat("a", { class: "tombol utama", href: MASUK }, "Masuk")
-            : buat("button", { type: "button", class: "tombol", onclick: ulangi }, "Coba Lagi");
-        return buat("div", { class: "kartu" }, buat("p", {}, galat.pesan || "Terjadi kesalahan."), aksi);
+            ? buat("a", { class: "gy-tombol utama", href: MASUK }, ikon("fa-sign-in"), "Masuk")
+            : buat("button", { type: "button", class: "gy-tombol", onclick: ulangi },
+                ikon("fa-refresh"), "Coba Lagi");
+        return buat("div", { class: "gy-kosong" }, ikon("fa-exclamation-triangle"),
+            buat("p", {}, galat.pesan || "Terjadi kesalahan."), aksi);
     }
 
     // ── Foto ──
@@ -163,12 +179,12 @@
     }
 
     function pemilihFoto(daftar) {
-        var pratinjau = buat("div", { class: "foto-deret" });
+        var pratinjau = buat("div", { class: "gy-foto-deret" });
 
         function gambarUlang() {
             pratinjau.textContent = "";
             daftar.forEach(function (satu, n) {
-                tempel(pratinjau, buat("div", { class: "foto-pilih" },
+                tempel(pratinjau, buat("div", { class: "gy-foto-pilih" },
                     buat("img", { src: satu.alamat, alt: "Foto " + (n + 1) }),
                     buat("button", {
                         type: "button", "aria-label": "Buang foto " + (n + 1),
@@ -182,7 +198,7 @@
         }
 
         var masukan = buat("input", {
-            type: "file", accept: "image/*", multiple: true, class: "tersembunyi",
+            type: "file", accept: "image/*", multiple: true, class: "gy-tersembunyi",
             onchange: function (peristiwa) {
                 var dipilih = Array.prototype.slice.call(peristiwa.target.files || []);
                 peristiwa.target.value = "";
@@ -203,7 +219,10 @@
                 }, Promise.resolve());
             },
         });
-        return buat("div", {}, buat("label", { class: "tombol" }, "Tambah Foto", masukan), pratinjau);
+        return buat("div", { class: "gy-kartu" },
+            buat("h2", { class: "gy-kartu-judul" }, ikon("fa-camera"), "Foto"),
+            buat("label", { class: "gy-tombol gy-foto-tambah" }, ikon("fa-plus"), "Tambah Foto", masukan),
+            pratinjau);
     }
 
     // ── Formulir tindakan ──
@@ -214,12 +233,13 @@
         // Satu kunci per formulir: kirim ulang tidak menggandakan data
         var kunci = kunciBaru();
         var teks = opsi.tanpaIsian ? null : buat("textarea", {
-            rows: 5, maxlength: 5000, id: "teks-aksi",
+            rows: 5, maxlength: 5000, id: "teks-aksi", class: "gy-textarea",
             oninput: function () {
                 adaIsian = true;
             },
         });
-        var tombol = buat("button", { type: "submit", class: "tombol utama" }, opsi.tombol);
+        var tulisan = buat("span", {}, opsi.tombol);
+        var tombol = buat("button", { type: "submit", class: "gy-tombol utama" }, ikon("fa-paper-plane"), tulisan);
 
         function proses(peristiwa) {
             peristiwa.preventDefault();
@@ -237,7 +257,7 @@
             }
             sedangKirim = true;
             tombol.disabled = true;
-            tombol.textContent = "Mengirim...";
+            tulisan.textContent = "Mengirim...";
             kirim(opsi.jalur, teks ? { teks: isiTeks } : {}, foto, kunci).then(function () {
                 sedangKirim = false;
                 adaIsian = false;
@@ -250,30 +270,33 @@
                 // Isian tetap di layar agar bisa dikirim ulang
                 sedangKirim = false;
                 tombol.disabled = false;
-                tombol.textContent = opsi.tombol;
+                tulisan.textContent = opsi.tombol;
                 beriTahu(galat.pesan || "Gagal mengirim.", true);
                 if (galat.kode === "sesi") {
-                    tempel(wadah, buat("a", { class: "tombol", href: MASUK, target: "_blank", rel: "noopener" },
+                    tempel(badan, buat("a", { class: "gy-tombol", href: MASUK, target: "_blank", rel: "noopener" },
                         "Masuk di tab baru, lalu muat ulang"));
                 }
             });
         }
 
-        var wadah = buat("form", { class: "kartu formulir", onsubmit: proses, novalidate: true },
-            buat("h2", {}, opsi.judul),
-            teks ? buat("label", { for: "teks-aksi" }, opsi.label + (opsi.wajibTeks ? " *" : "")) : null,
-            teks,
+        function batal() {
+            if (!sedangKirim && bolehTinggalkan()) {
+                selesai();
+            }
+        }
+
+        var badan = buat("div", { class: "gy-bagian" },
+            teks ? buat("div", { class: "gy-kartu" },
+                buat("label", { class: "gy-label", for: "teks-aksi" }, opsi.label + (opsi.wajibTeks ? " *" : "")),
+                teks) : buat("div", { class: "gy-kartu" }, buat("p", {}, "Tekan " + opsi.tombol + " untuk melanjutkan.")),
             opsi.pakaiFoto ? pemilihFoto(foto) : null,
-            opsi.wajibFoto ? buat("p", { class: "samar" }, "Foto bukti wajib.") : null,
-            tombol,
-            buat("button", {
-                type: "button", class: "tombol",
-                onclick: function () {
-                    if (!sedangKirim && bolehTinggalkan()) {
-                        selesai();
-                    }
-                },
-            }, "Batal"));
+            opsi.wajibFoto ? buat("p", { class: "gy-label" }, "Foto bukti wajib") : null);
+        var wadah = buat("form", { class: "gy-formulir", onsubmit: proses, novalidate: true },
+            badan,
+            buat("div", { class: "gy-bilah-kirim" },
+                buat("button", { type: "button", class: "gy-tombol", onclick: batal }, "Batal"),
+                tombol));
+        batalkanFormulir = batal;
         return wadah;
     }
 
@@ -296,51 +319,103 @@
     }
 
     function lencana(teks, jenis) {
-        return buat("span", { class: "lencana " + (jenis || "") }, teks);
+        return buat("span", { class: "gy-lencana " + (jenis || "") }, teks);
     }
 
-    function kartuMasalah(m) {
-        return buat("a", { class: "kartu pilih", href: "#masalah/" + m.id },
-            buat("div", { class: "baris" }, buat("small", {}, m.nomor),
-                lencana(m.status), m.lewat_tenggat ? lencana("Lewat Tenggat", "merah") : null),
-            buat("strong", {}, m.judul),
-            buat("span", { class: "samar" }, m.kategori + " · " + m.desa),
-            m.tenggat ? buat("span", { class: "samar" }, "Tenggat " + tanggal(m.tenggat)) : null);
+    function itemMasalah(m) {
+        return buat("a", {
+            class: m.lewat_tenggat ? "gy-item genting" : "gy-item", href: "#masalah/" + m.id,
+        },
+            buat("span", { class: "gy-item-ikon" }, ikon(m.lewat_tenggat ? "fa-clock-o" : "fa-tasks")),
+            buat("div", { class: "gy-item-isi" },
+                buat("div", { class: "gy-item-kepala" },
+                    buat("span", { class: "gy-item-kode" }, m.nomor), lencana(m.status),
+                    m.lewat_tenggat ? lencana("Lewat Tenggat", "merah") : null),
+                buat("div", { class: "gy-item-judul" }, m.judul),
+                buat("div", { class: "gy-item-meta" },
+                    buat("span", {}, ikon("fa-map-marker"), m.desa),
+                    m.tenggat ? buat("span", {}, ikon("fa-calendar"), tanggal(m.tenggat)) : null)),
+            ikon("fa-chevron-right"));
+    }
+
+    function kosong(nama, teks) {
+        return buat("div", { class: "gy-kosong" }, ikon(nama), buat("span", {}, teks));
+    }
+
+    function judulBagian(nama, teks, jumlah) {
+        return buat("h2", { class: "gy-bagian-judul" }, ikon(nama), teks,
+            jumlah ? buat("span", { class: "gy-jumlah" }, jumlah) : null);
     }
 
     function deretFoto(daftar) {
         if (!daftar.length) {
             return null;
         }
-        return buat("div", { class: "foto-deret" }, daftar.map(function (alamat) {
+        return buat("div", { class: "gy-foto-deret" }, daftar.map(function (alamat) {
             return buat("a", { href: alamat, target: "_blank", rel: "noopener" },
                 buat("img", { src: alamat, alt: "Foto", loading: "lazy" }));
         }));
     }
 
-    function butir(label, nilai) {
-        return nilai ? [buat("dt", {}, label), buat("dd", {}, nilai)] : null;
+    // panjang: teks bebas ditaruh di bawah labelnya
+    function butir(label, nilai, panjang) {
+        return nilai ? buat("div", { class: panjang ? "gy-info panjang" : "gy-info" },
+            buat("span", {}, label), buat("b", {}, nilai)) : null;
+    }
+
+    function inisial(nama) {
+        return String(nama || "?").trim().split(/\s+/).slice(0, 2).map(function (kata) {
+            return kata.charAt(0).toUpperCase();
+        }).join("");
+    }
+
+    function sapaan() {
+        var jam = new Date().getHours();
+        if (jam < 11) {
+            return { teks: "Selamat Pagi", ikon: "fa-sun-o" };
+        }
+        if (jam < 15) {
+            return { teks: "Selamat Siang", ikon: "fa-sun-o" };
+        }
+        return jam < 18 ? { teks: "Selamat Sore", ikon: "fa-sun-o" } : { teks: "Selamat Malam", ikon: "fa-moon-o" };
+    }
+
+    function kartuAngka(nama, judul, angka, keterangan, genting) {
+        return buat("a", { class: genting ? "gy-kpi genting" : "gy-kpi", href: "#tugas" },
+            buat("div", { class: "gy-kpi-kepala" }, ikon(nama), judul, ikon("fa-chevron-right")),
+            buat("div", { class: "gy-kpi-angka" }, angka),
+            buat("div", { class: "gy-kpi-ket" }, keterangan));
     }
 
     // ── Layar ──
 
     function layarBeranda(nomor) {
-        return minta("awal").then(function (data) {
+        return Promise.all([minta("awal"), minta("tugas")]).then(function (hasil) {
             if (nomor !== urutan) {
                 return;
             }
+            var data = hasil[0];
+            var daftar = hasil[1];
+            var salam = sapaan();
             awal = data;
+            asalRincian = "#beranda";
             pasangMenu("beranda");
             tampilkan("Beranda", [
-                buat("div", { class: "kartu" },
-                    buat("strong", {}, data.pengguna.nama),
-                    buat("span", { class: "samar" }, data.pengguna.instansi)),
-                buat("div", { class: "dua" },
-                    buat("a", { class: "kartu angka pilih", href: "#tugas" },
-                        buat("b", {}, data.jumlah_tugas), buat("span", {}, "Tugas Aktif")),
-                    buat("a", { class: "kartu angka pilih" + (data.jumlah_lewat ? " genting" : ""), href: "#tugas" },
-                        buat("b", {}, data.jumlah_lewat), buat("span", {}, "Lewat Tenggat"))),
-                buat("a", { class: "tombol", href: KELUAR }, "Keluar"),
+                buat("div", { class: "gy-sapaan" }, ikon(salam.ikon),
+                    buat("div", { class: "gy-sapaan-isi" },
+                        buat("div", { class: "gy-sapaan-teks" }, salam.teks + "!"),
+                        buat("div", { class: "gy-sapaan-nama" }, data.pengguna.nama)),
+                    buat("span", { class: "gy-avatar", "aria-hidden": "true" }, inisial(data.pengguna.nama))),
+                buat("section", { class: "gy-bagian" },
+                    judulBagian("fa-tasks", "Tugas Saya"),
+                    buat("div", { class: "gy-kpi-grid" },
+                        kartuAngka("fa-list-ul", "Tugas Aktif", data.jumlah_tugas, "Perlu dikerjakan"),
+                        kartuAngka("fa-clock-o", "Lewat Tenggat", data.jumlah_lewat, "Perlu segera",
+                            data.jumlah_lewat > 0))),
+                buat("section", { class: "gy-bagian" },
+                    judulBagian("fa-history", "Perlu Ditindaklanjuti"),
+                    daftar.length ? daftar.slice(0, 3).map(itemMasalah)
+                        : kosong("fa-check-circle-o", "Tidak ada tugas aktif.")),
             ]);
         });
     }
@@ -350,43 +425,88 @@
             if (nomor !== urutan) {
                 return;
             }
+            asalRincian = "#tugas";
             pasangMenu("tugas");
-            tampilkan("Tugas Saya", daftar.length
-                ? daftar.map(kartuMasalah)
-                : buat("p", { class: "kosong" }, "Tidak ada tugas aktif."));
+            tampilkan("Tugas Saya", buat("section", { class: "gy-bagian" },
+                judulBagian("fa-tasks", "Tugas Saya", daftar.length),
+                daftar.length ? daftar.map(itemMasalah) : kosong("fa-check-circle-o", "Tidak ada tugas aktif.")));
         });
     }
 
-    function bukaFormulir(opsi, id) {
-        el("isi").textContent = "";
-        tempel(el("isi"), formulirAksi(opsi, function () {
-            muat();
-        }));
-        el("judul").textContent = opsi.judul;
-        el("menu").hidden = true;
-        window.scrollTo(0, 0);
+    function konfirmasiKeluar() {
+        var selubung = buat("div", { class: "gy-selubung", role: "dialog", "aria-modal": "true" });
+        tempel(selubung, buat("div", { class: "gy-dialog" }, ikon("fa-sign-out"),
+            buat("p", {}, "Yakin ingin keluar dari akun?"),
+            buat("div", { class: "gy-dialog-aksi" },
+                buat("button", {
+                    type: "button", class: "gy-tombol",
+                    onclick: function () {
+                        selubung.remove();
+                    },
+                }, "Batal"),
+                buat("a", { class: "gy-tombol utama", href: KELUAR }, "Keluar"))));
+        tempel(el("isi"), selubung);
     }
 
-    function tombolAksi(teks, opsi, utama) {
+    function layarProfil(nomor) {
+        return minta("awal").then(function (data) {
+            if (nomor !== urutan) {
+                return;
+            }
+            awal = data;
+            pasangMenu("profil");
+            var orang = data.pengguna;
+            tampilkan("Profil", [
+                buat("div", { class: "gy-profil" },
+                    buat("span", { class: "gy-avatar", "aria-hidden": "true" }, inisial(orang.nama)),
+                    buat("div", { class: "gy-profil-isi" },
+                        buat("div", { class: "gy-profil-nama" }, orang.nama),
+                        buat("span", { class: "gy-profil-lencana" }, orang.peran),
+                        buat("span", { class: "gy-profil-lencana" }, orang.pilar_nama))),
+                buat("div", { class: "gy-kartu" },
+                    buat("h2", { class: "gy-kartu-judul" }, ikon("fa-building-o"), "Penugasan Akun"),
+                    butir("Instansi", orang.instansi),
+                    butir("Pilar", orang.pilar_nama),
+                    butir("Peran", orang.peran),
+                    butir("Kalurahan Binaan", data.desa_binaan.map(function (d) {
+                        return d[1];
+                    }).join(", "))),
+                buat("button", { type: "button", class: "gy-tombol utama", onclick: konfirmasiKeluar },
+                    ikon("fa-sign-out"), "Keluar dari Akun"),
+            ]);
+        });
+    }
+
+    function bukaFormulir(opsi) {
+        var wadah = el("isi");
+        wadah.textContent = "";
+        tempel(wadah, formulirAksi(opsi, function () {
+            muat();
+        }));
+        aturKerangka(opsi.judul, true);
+        wadah.scrollTop = 0;
+    }
+
+    function tombolAksi(teks, nama, opsi, utama) {
         return buat("button", {
-            type: "button", class: utama ? "tombol utama" : "tombol",
+            type: "button", class: utama ? "gy-tombol utama" : "gy-tombol",
             onclick: function () {
                 bukaFormulir(opsi);
             },
-        }, teks);
+        }, ikon(nama), teks);
     }
 
     function kartuTugas(t) {
         var dasar = "tugas/" + t.id + "/";
-        return buat("div", { class: "kartu" },
-            buat("div", { class: "baris" }, buat("strong", {}, t.instansi), lencana(t.peran), lencana(t.status)),
-            buat("dl", {},
-                butir("Petugas", t.petugas), butir("Tenggat", tanggal(t.tenggat)),
-                butir("Instruksi", t.instruksi), butir("Hasil", t.hasil)),
-            t.boleh.mulai ? tombolAksi("Mulai Kerjakan", {
+        return buat("div", { class: "gy-kartu" },
+            buat("div", { class: "gy-item-kepala" }, lencana(t.peran), lencana(t.status)),
+            buat("h2", {}, t.instansi),
+            butir("Petugas", t.petugas), butir("Tenggat", tanggal(t.tenggat)),
+            butir("Instruksi", t.instruksi, true), butir("Hasil", t.hasil, true),
+            t.boleh.mulai ? tombolAksi("Mulai Kerjakan", "fa-play", {
                 judul: "Mulai Kerjakan Tugas", tombol: "Mulai", jalur: dasar + "mulai", tanpaIsian: true,
             }, true) : null,
-            t.boleh.selesai ? tombolAksi("Selesaikan Tugas", {
+            t.boleh.selesai ? tombolAksi("Selesaikan Tugas", "fa-check", {
                 judul: "Selesaikan Tugas", label: "Hasil Tugas", wajibTeks: true, pakaiFoto: true,
                 tombol: "Kirim Hasil", jalur: dasar + "selesai",
             }, true) : null);
@@ -397,39 +517,44 @@
             if (nomor !== urutan) {
                 return;
             }
-            pasangMenu("tugas");
             var dasar = "masalah/" + m.id + "/";
-            tampilkan(m.nomor, [
-                buat("div", { class: "kartu" },
-                    buat("div", { class: "baris" }, lencana(m.status),
-                        m.lewat_tenggat ? lencana("Lewat Tenggat", "merah") : null),
-                    buat("h2", {}, m.judul),
-                    buat("p", { class: "uraian" }, m.uraian),
-                    buat("dl", {},
-                        butir("Kategori", m.kategori), butir("Prioritas", m.prioritas),
-                        butir("Kalurahan", m.desa), butir("Pencatat", m.pembuat),
-                        butir("Instansi Pencatat", m.instansi),
-                        butir("Instansi Utama", m.instansi_utama), butir("Tenggat", tanggal(m.tenggat))),
-                    deretFoto(m.foto)),
-                m.boleh.mulai ? tombolAksi("Mulai Tangani", {
+            var aksi = [
+                m.boleh.mulai ? tombolAksi("Mulai Tangani", "fa-play", {
                     judul: "Mulai Tangani", tombol: "Mulai", jalur: dasar + "mulai", tanpaIsian: true,
                 }, true) : null,
-                m.boleh.lapor ? tombolAksi("Laporkan Hasil", {
+                m.boleh.lapor ? tombolAksi("Laporkan Hasil", "fa-flag-checkered", {
                     judul: "Laporkan Hasil", label: "Hasil Penanganan", wajibTeks: true, pakaiFoto: true,
                     wajibFoto: true, tombol: "Kirim Laporan", jalur: dasar + "lapor",
                 }, true) : null,
-                m.boleh.catat ? tombolAksi("Catat Perkembangan", {
+                m.boleh.catat ? tombolAksi("Catat Perkembangan", "fa-pencil", {
                     judul: "Catat Perkembangan", label: "Catatan", wajibTeks: true, pakaiFoto: true,
                     tombol: "Kirim Catatan", jalur: dasar + "catat",
                 }) : null,
-                m.tugas.length ? [buat("h3", {}, "Penugasan"), m.tugas.map(kartuTugas)] : null,
-                m.riwayat.length ? [buat("h3", {}, "Perkembangan"), m.riwayat.map(function (r) {
-                    return buat("div", { class: "kartu riwayat" },
-                        buat("small", {}, r.waktu + " · " + r.oleh),
-                        r.status ? lencana(r.status) : null,
-                        r.catatan ? buat("p", { class: "uraian" }, r.catatan) : null,
-                        deretFoto(r.foto));
-                })] : null,
+            ].filter(Boolean);
+            tampilkan(m.nomor, [
+                buat("div", { class: "gy-kartu" },
+                    buat("div", { class: "gy-item-kepala" }, lencana(m.status),
+                        m.lewat_tenggat ? lencana("Lewat Tenggat", "merah") : null),
+                    buat("h2", {}, m.judul),
+                    buat("p", { class: "gy-uraian" }, m.uraian),
+                    deretFoto(m.foto)),
+                aksi.length ? buat("div", { class: "gy-aksi" }, aksi) : null,
+                buat("div", { class: "gy-kartu" },
+                    buat("h2", { class: "gy-kartu-judul" }, ikon("fa-info-circle"), "Informasi"),
+                    butir("Kategori", m.kategori), butir("Prioritas", m.prioritas),
+                    butir("Kalurahan", m.desa), butir("Pencatat", m.pembuat),
+                    butir("Instansi Pencatat", m.instansi),
+                    butir("Instansi Utama", m.instansi_utama), butir("Tenggat", tanggal(m.tenggat))),
+                m.tugas.length ? buat("section", { class: "gy-bagian" },
+                    judulBagian("fa-users", "Penugasan"), m.tugas.map(kartuTugas)) : null,
+                m.riwayat.length ? buat("section", { class: "gy-bagian" },
+                    judulBagian("fa-history", "Perkembangan"), m.riwayat.map(function (r) {
+                        return buat("div", { class: "gy-kartu" },
+                            buat("div", { class: "gy-riwayat-kepala" }, r.waktu + " \u00b7 " + r.oleh,
+                                r.status ? lencana(r.status) : null),
+                            r.catatan ? buat("p", { class: "gy-uraian" }, r.catatan) : null,
+                            deretFoto(r.foto));
+                    })) : null,
             ], true);
         });
     }
@@ -437,13 +562,24 @@
     function pasangMenu(aktif) {
         var menu = el("menu");
         menu.textContent = "";
-        [["beranda", "Beranda"], ["tugas", "Tugas"]].forEach(function (satu) {
+        [["beranda", "Beranda", "fa-home"], ["tugas", "Tugas", "fa-tasks"],
+            ["profil", "Profil", "fa-user-circle"]].forEach(function (satu) {
+            var lewat = satu[0] === "tugas" && awal && awal.jumlah_lewat;
             tempel(menu, buat("a", {
                 href: "#" + satu[0], class: satu[0] === aktif ? "aktif" : "",
                 "aria-current": satu[0] === aktif ? "page" : false,
-            }, satu[1]));
+            }, buat("span", { class: "gy-menu-ikon" }, ikon(satu[2])), buat("span", {}, satu[1]),
+                lewat ? buat("span", { class: "gy-menu-angka", title: "Lewat tenggat" }, lewat) : null));
         });
         menu.hidden = false;
+    }
+
+    function tanggal(teks) {
+        if (!teks) {
+            return "";
+        }
+        var b = teks.split("-");
+        return b[2] + "/" + b[1] + "/" + b[0];
     }
 
     // ── Perpindahan layar ──
@@ -456,6 +592,10 @@
         if (bagian[0] === "masalah" && /^\d+$/.test(bagian[1] || "")) {
             layar = function () {
                 return layarRincian(nomor, bagian[1]);
+            };
+        } else if (bagian[0] === "profil") {
+            layar = function () {
+                return layarProfil(nomor);
             };
         } else if (bagian[0] === "tugas") {
             layar = function () {
@@ -479,9 +619,9 @@
             }
             if (galat.kode === 403 && !awal) {
                 el("menu").hidden = true;
-                tampilkan("Guyub", buat("div", { class: "kartu" }, buat("p", {}, galat.pesan),
-                    buat("a", { class: "tombol utama", href: "/odoo" }, "Buka Backend"),
-                    buat("a", { class: "tombol", href: KELUAR }, "Keluar")));
+                tampilkan("Guyub", buat("div", { class: "gy-kosong" }, ikon("fa-lock"), buat("p", {}, galat.pesan),
+                    buat("a", { class: "gy-tombol utama", href: "/odoo" }, "Buka Backend"),
+                    buat("a", { class: "gy-tombol", href: KELUAR }, "Keluar")));
                 return;
             }
             tampilkan("Guyub", tampilanGagal(galat, muat), Boolean(bagian[1]));
@@ -505,7 +645,11 @@
         }
     });
     el("kembali").addEventListener("click", function () {
-        window.location.hash = "#tugas";
+        if (batalkanFormulir) {
+            batalkanFormulir();
+        } else {
+            window.location.hash = asalRincian;
+        }
     });
     muat();
 }());
