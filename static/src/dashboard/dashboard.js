@@ -1,5 +1,5 @@
 /** @odoo-module **/
-// Dashboard pimpinan: filter, kartu angka, dan peta bertingkat.
+// Dashboard pimpinan: filter, kartu angka, peta bertingkat, grafik, dan daftar.
 // Seluruh angka dan hak akses ditentukan server (models/dashboard.py).
 // Jangan menyarangkan template string: pemadat aset Odoo membuang spasinya.
 
@@ -8,9 +8,11 @@ import { loadCSS, loadJS } from "@web/core/assets";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { GRAFIK } from "./dashboard_grafik";
 
 const LEAFLET_JS = "/jogja_guyub/static/lib/leaflet/leaflet.js";
 const LEAFLET_CSS = "/jogja_guyub/static/lib/leaflet/leaflet.css";
+const ECHARTS_JS = "/jogja_guyub/static/lib/echarts/echarts.min.js";
 // Kewajiban lisensi sumber batas wilayah
 const ATRIBUSI = "Batas wilayah: BPS via OCHA/HDX (CC BY-IGO)";
 const WARNA = ["#cdeae5", "#93d2c8", "#4fb3a9", "#1f8a8a", "#12557a"];
@@ -26,7 +28,11 @@ export class GuyubDashboard extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.action = useService("action");
         this.petaRef = useRef("peta");
+        this.rootRef = useRef("akar");
+        this.daftarGrafik = GRAFIK;
+        this.grafik = new Map();
         this.state = useState({
             pilihan: null,
             data: null,
@@ -45,18 +51,25 @@ export class GuyubDashboard extends Component {
         this.wilayahTergambar = null;
 
         onWillStart(async () => {
-            // Jangan memuat ulang bila sudah ada: global L milik modul lain tidak boleh tertimpa
+            // Jangan memuat ulang bila sudah ada: global milik modul lain tidak boleh tertimpa
             if (!window.L) {
                 await loadCSS(LEAFLET_CSS);
                 await loadJS(LEAFLET_JS);
+            }
+            if (!window.echarts) {
+                await loadJS(ECHARTS_JS);
             }
             this.state.pilihan = await this.orm.call("guyub.dashboard", "pilihan", []);
         });
         onMounted(() => {
             this.buatPeta();
+            this.buatGrafik();
             this.muat();
         });
-        onWillUnmount(() => this.bongkarPeta());
+        onWillUnmount(() => {
+            this.bongkarPeta();
+            this.bongkarGrafik();
+        });
     }
 
     get tempat() {
@@ -123,6 +136,7 @@ export class GuyubDashboard extends Component {
             }
             this.state.data = data;
             this.gambar(kunci);
+            this.gambarGrafik();
         } catch (galat) {
             if (nomor === this.urutan) {
                 this.state.gagal = true;
@@ -303,6 +317,86 @@ export class GuyubDashboard extends Component {
         if (this.state.data) {
             this.gambar(this.wilayahTergambar);
         }
+    }
+
+    // Grafik
+
+    buatGrafik() {
+        const wadah = this.rootRef.el.querySelectorAll("[data-grafik]");
+        // Grafik mengikuti ukuran wadahnya; wadah memakai contain: size agar tidak membesar sendiri
+        this.pengamatGrafik = new ResizeObserver((daftar) => {
+            for (const satu of daftar) {
+                const grafik = this.grafik.get(satu.target.dataset.grafik);
+                if (grafik) {
+                    grafik.resize();
+                }
+            }
+        });
+        for (const el of wadah) {
+            this.grafik.set(el.dataset.grafik, window.echarts.init(el));
+            this.pengamatGrafik.observe(el);
+        }
+    }
+
+    gambarGrafik() {
+        for (const satu of this.daftarGrafik) {
+            const grafik = this.grafik.get(satu.kode);
+            if (!grafik) {
+                continue;
+            }
+            if (satu.kosong(this.state.data)) {
+                grafik.clear();
+            } else {
+                grafik.setOption(satu.opsi(this.state.data), true);
+            }
+        }
+    }
+
+    bongkarGrafik() {
+        if (this.pengamatGrafik) {
+            this.pengamatGrafik.disconnect();
+        }
+        for (const grafik of this.grafik.values()) {
+            grafik.dispose();
+        }
+        this.grafik.clear();
+    }
+
+    grafikKosong(satu) {
+        return Boolean(this.state.data) && satu.kosong(this.state.data);
+    }
+
+    // Daftar
+
+    bukaMasalah(id) {
+        // Daftar ini sudah disaring menurut hak lihat pengguna; form tetap diperiksa server
+        this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: "guyub.masalah",
+            res_id: id,
+            views: [[false, "form"]],
+        });
+    }
+
+    tanggal(teks) {
+        const bagian = teks.split("-");
+        return bagian[2] + "/" + bagian[1] + "/" + bagian[0];
+    }
+
+    get capaianWilayah() {
+        // Wilayah dengan masalah terverifikasi terbanyak di atas
+        return [...this.state.data.capaian].sort(
+            (a, b) => b.terverifikasi - a.terverifikasi || a.nama.localeCompare(b.nama));
+    }
+
+    get bisaTelusuri() {
+        return this.tempat.tingkat !== "desa";
+    }
+
+    get judulWilayah() {
+        const nama = { kabupaten: "Kabupaten/Kota", kecamatan: "Kapanewon/Kemantren",
+                       desa: "Kalurahan/Kelurahan" };
+        return nama[this.state.data.tingkat_anak];
     }
 
     // Kartu angka

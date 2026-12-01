@@ -226,6 +226,135 @@
     border-radius: 2px;
 }
 
+/* Grafik dan daftar */
+.guyub-dashboard .guyub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    transition: opacity 0.15s;
+}
+
+.guyub-dashboard .guyub-grid .guyub-panel {
+    min-width: 0;
+}
+
+.guyub-dashboard .guyub-lebar {
+    grid-column: 1 / -1;
+}
+
+.guyub-dashboard h3 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--guyub-biru);
+}
+
+.guyub-dashboard .guyub-lencana {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #b42318;
+    color: #fff;
+    font-size: 11px;
+}
+
+.guyub-dashboard .guyub-wadah-grafik {
+    position: relative;
+}
+
+.guyub-dashboard .guyub-grafik {
+    width: 100%;
+    height: 260px;
+    /* Tanpa ini kanvas ikut menentukan ukuran wadahnya dan bisa membesar terus */
+    contain: size;
+}
+
+.guyub-dashboard .guyub-kosong {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    color: #9aa5b1;
+    font-size: 12.5px;
+}
+
+.guyub-dashboard .guyub-kosong-blok {
+    position: static;
+    min-height: 120px;
+}
+
+.guyub-dashboard .guyub-gulir {
+    max-height: 320px;
+    overflow: auto;
+}
+
+.guyub-dashboard .guyub-tabel {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.guyub-dashboard .guyub-tabel th {
+    position: sticky;
+    top: 0;
+    padding: 6px 8px;
+    border-bottom: 1px solid #cbd2d9;
+    background: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #52606d;
+    text-align: left;
+}
+
+.guyub-dashboard .guyub-tabel td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #eef2f4;
+    vertical-align: top;
+}
+
+.guyub-dashboard .guyub-tabel .guyub-kanan {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.guyub-dashboard .guyub-tabel .guyub-klik:hover td {
+    background: #f1f8f7;
+}
+
+.guyub-dashboard .guyub-tabel button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--guyub-biru);
+    text-align: left;
+}
+
+.guyub-dashboard .guyub-tabel button strong {
+    display: block;
+    font-weight: 600;
+}
+
+.guyub-dashboard .guyub-tabel button small {
+    color: #7b8794;
+}
+
+.guyub-dashboard .guyub-telat {
+    font-weight: 700;
+    color: #b42318;
+}
+
+@media (max-width: 1100px) {
+    .guyub-dashboard .guyub-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
     .guyub-dashboard {
         padding: 12px;

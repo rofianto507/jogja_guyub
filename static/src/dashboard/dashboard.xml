@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="jogja_guyub.Dashboard">
-        <div class="o_action guyub-dashboard">
+        <div class="o_action guyub-dashboard" t-ref="akar">
             <header class="guyub-kepala">
                 <div>
                     <h1>Dashboard</h1>
@@ -88,6 +88,91 @@
                     </li>
                 </ul>
             </section>
+
+            <!-- Wadah grafik selalu ada agar grafik bisa dipasang sekali saat komponen tampil -->
+            <div class="guyub-grid" t-att-class="{ 'guyub-redup': state.memuat }">
+                <section t-foreach="daftarGrafik" t-as="g" t-key="g.kode"
+                         t-attf-class="guyub-panel {{ g.lebar ? 'guyub-lebar' : '' }}">
+                    <h3 t-esc="g.judul"/>
+                    <div class="guyub-wadah-grafik">
+                        <div class="guyub-grafik" t-att-data-grafik="g.kode"/>
+                        <p t-if="grafikKosong(g)" class="guyub-kosong">Tidak ada data</p>
+                    </div>
+                </section>
+
+                <section class="guyub-panel">
+                    <h3>
+                        Lewat Tenggat
+                        <span t-if="state.data and state.data.lewat_tenggat.jumlah" class="guyub-lencana"
+                              t-esc="state.data.lewat_tenggat.jumlah"/>
+                    </h3>
+                    <div class="guyub-gulir" t-if="state.data and state.data.lewat_tenggat.baris.length">
+                        <table class="guyub-tabel">
+                            <thead>
+                                <tr>
+                                    <th>Permasalahan</th>
+                                    <th>Instansi</th>
+                                    <th>Tenggat</th>
+                                    <th class="guyub-kanan">Terlambat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.lewat_tenggat.baris" t-as="b" t-key="b.id"
+                                    class="guyub-klik">
+                                    <td>
+                                        <button type="button" t-on-click="() => this.bukaMasalah(b.id)">
+                                            <strong t-esc="b.judul"/>
+                                            <small t-esc="b.nomor"/>
+                                        </button>
+                                    </td>
+                                    <td t-esc="b.instansi"/>
+                                    <td t-esc="tanggal(b.tenggat)"/>
+                                    <td class="guyub-kanan guyub-telat"><t t-esc="b.hari"/> hari</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-elif="state.data" class="guyub-kosong guyub-kosong-blok">Tidak ada data</p>
+                    <p t-if="state.data and state.data.lewat_tenggat.jumlah > state.data.lewat_tenggat.baris.length"
+                       class="guyub-rinci">
+                        Menampilkan <t t-esc="state.data.lewat_tenggat.baris.length"/> dari
+                        <t t-esc="state.data.lewat_tenggat.jumlah"/>
+                    </p>
+                </section>
+
+                <section class="guyub-panel">
+                    <h3>Capaian Wilayah</h3>
+                    <div class="guyub-gulir" t-if="state.data">
+                        <table class="guyub-tabel">
+                            <thead>
+                                <tr>
+                                    <th t-esc="judulWilayah"/>
+                                    <th class="guyub-kanan">Terverifikasi</th>
+                                    <th class="guyub-kanan">Selesai</th>
+                                    <th class="guyub-kanan">% Selesai</th>
+                                    <th class="guyub-kanan">% Tepat Tenggat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="capaianWilayah" t-as="w" t-key="w.id"
+                                    t-att-class="{ 'guyub-klik': bisaTelusuri }">
+                                    <td>
+                                        <button type="button" t-if="bisaTelusuri"
+                                                t-on-click="() => this.telusuri(w.id, w.nama)">
+                                            <strong t-esc="w.nama"/>
+                                        </button>
+                                        <strong t-else="" t-esc="w.nama"/>
+                                    </td>
+                                    <td class="guyub-kanan" t-esc="w.terverifikasi"/>
+                                    <td class="guyub-kanan" t-esc="w.selesai"/>
+                                    <td class="guyub-kanan" t-esc="persen(w.persen_selesai)"/>
+                                    <td class="guyub-kanan" t-esc="persen(w.persen_tepat)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
         </div>
     </t>
 </templates>
